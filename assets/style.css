@@ -708,3 +708,29 @@ a.card.pin h3 {
   font-size: 0.95em;
   margin: 0 0 4px;
 }
+
+.update {
+  border-left: 3px solid var(--hl);
+  background: var(--code-bg);
+  padding: 10px 16px;
+  margin: 20px 0;
+  font-size: 0.95em;
+}
+.update strong {
+  color: var(--ink);
+}
+
+/* Home intro line and pinned-card photos */
+.intro {
+  font-size: 1.25em;
+  line-height: 1.45;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.pin-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin: 0 0 12px;
+  border: 1px solid var(--rule);
+}

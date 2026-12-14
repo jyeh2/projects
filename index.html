@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Home</title>
+  <title>James Yeh, Projects</title>
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/theme.js"></script>
 </head>
@@ -11,59 +11,43 @@
 <body>
   <div class="container home">
 
-    <p class="kicker">Master of Software Engineering (MSE-SS) student at Carnegie Mellon University, School of Computer Science; UC San Diego math, computer science, and linguistics grad — building web apps, LLM systems, and the hardware they run on outside of coursework.</p>
+    <p class="intro">I&rsquo;m James Yeh. I&rsquo;m a master&rsquo;s student in software engineering at Carnegie Mellon, and I studied math, computer science and linguistics at UC San Diego. I like building software and the machines it runs on.</p>
 
-    <h1>Software, Systems &amp; Hardware Projects</h1>
-    <p>This is where I write up projects I build outside of coursework: software engineering first, with hardware and firmware experiments alongside.</p>
-    <p>Recently: a full-stack build on Next.js and Solana that won 1st place out of 168 teams at HackCMU, a KV cache reuse patch for the Rust inference engine mistral.rs, and an extraction benchmark of four local LLMs, the last two on <a href="x99/">an inference server I built from secondhand GPUs</a>.</p>
+    <h1>Projects</h1>
+    <p>This fall my team of four won HackCMU with <a href="posts/2026-09-food-trace.html">FoodTrace</a>. I also wrote <a href="posts/2026-09-kvsnap-kv-cache-reuse.html">a 17-line patch for mistral.rs</a> and benchmarked four small LLMs, both on <a href="x99/">a server I built from secondhand GPUs</a>.</p>
 
     <section class="pinned">
       <h2 class="section-label">Larger, ongoing projects</h2>
       <div class="pinned-grid">
         <div class="card pin">
-          <span class="num">~2,300 users</span>
-          <span class="what">monthly, on a production web app I run</span>
+          <img class="pin-img" src="assets/cards/hkn-portal.jpg" alt="HKN Member Portal events page">
           <h3><a href="https://portal.hknucsd.com">HKN Member Portal</a></h3>
-          <p>UCSD HKN's member portal: a Django REST API and Svelte/Tailwind app for events, induction and outreach hours, deployed to AWS EC2 by GitHub Actions.</p>
+          <p>I run the member portal for UCSD&rsquo;s HKN chapter. About 2,300 people use it each month to sign up for events and track their induction and outreach hours. GitHub Actions deploys every push to EC2.</p>
           <p class="pin-links"><a href="https://portal.hknucsd.com">Live site</a> &middot; <a href="https://github.com/HKN-UCSD/hkn-portal">Source</a></p>
           <div class="tags"><span class="tag">Django REST</span><span class="tag">Svelte</span><span class="tag">AWS</span><span class="tag">GitHub Actions</span></div>
         </div>
-        <a class="card pin" href="x99/">
-          <span class="num">Qwen3 32B</span>
-          <span class="what">at 20 tok/s, pooled over RPC across an unlocked mining GPU and a Radeon VII, each in its own Proxmox container</span>
-          <h3>The X99 Build</h3>
-          <p>One secondhand X99 board turned into a multi-GPU inference server: soldered PCIe lanes, a ReBAR BIOS mod, and FP16 unlocked 55&times; on the mining cards. It now runs Proxmox VE with one LXC container per GPU: the CMP 40HX on a patched NVIDIA driver and the Radeon VII on ROCm, with the host driver setup mirrored from an Ansible playbook.</p>
-          <p class="pin-links">Project page, build log and docs &rarr;</p>
+        <div class="card pin">
+          <img class="pin-img" src="assets/cards/200-bucks-inference-machine.jpg" alt="Two CMP 40HX mining GPUs mounted on the Huananzhi X99 BD4 motherboard">
+          <h3><a href="x99/">The X99 Build</a></h3>
+          <p>I bought a used X99 board and turned it into an inference server. I soldered on PCIe capacitors the board was missing, and model loads got 46% faster. I also unlocked FP16 on a CMP 40HX mining card, which took its FP16 throughput from about 1 TFLOPS to 54.</p>
+          <p>Today the box runs Proxmox with one container per GPU, set up from an Ansible playbook. The mining card and a Radeon VII split the work of serving Qwen3 32B at 20 tokens a second.</p>
+          <p class="pin-links"><a href="x99/">Project page</a> &middot; <a href="posts/2026-11-kabangy-proxmox.html">Proxmox write-up</a> &middot; <a href="https://github.com/jyeh2/X99-Recreation">Playbook source</a></p>
           <div class="tags"><span class="tag">Proxmox</span><span class="tag">LXC</span><span class="tag">PCIe</span><span class="tag">ROCm</span><span class="tag">Ansible</span></div>
-        </a>
+        </div>
       </div>
     </section>
 
 
 
-    <h2>Software, Systems and ML</h2>
+    <h2>Software</h2>
 
     <div class="card-grid">
-      <div class="card">
-        <img src="assets/cards/hkn-portal.jpg" alt="HKN Member Portal screenshot">
-        <div class="card-body">
-          <h3><a href="https://portal.hknucsd.com">HKN Member Portal</a></h3>
-          <p>Member portal for UCSD's HKN chapter with about 2,300 monthly users. A Django REST Framework API serves a Svelte and Tailwind single-page app for events, induction, outreach hours and interview scheduling, with email through Amazon SES and Google Sheets sync. Pushes to master deploy to AWS EC2 through GitHub Actions.</p>
-          <p class="pin-links"><a href="https://portal.hknucsd.com">Live site</a> &middot; <a href="https://github.com/HKN-UCSD/hkn-portal">Source</a></p>
-          <div class="tags">
-            <span class="tag">Django REST</span>
-            <span class="tag">Svelte</span>
-            <span class="tag">Tailwind</span>
-            <span class="tag">AWS</span>
-          </div>
-        </div>
-      </div>
-
       <div class="card">
         <a href="posts/2026-09-food-trace.html"><img src="assets/cards/food-trace.jpg" alt="FoodTrace verify page for a demo batch of organic tomatoes"></a>
         <div class="card-body">
           <h3><a href="posts/2026-09-food-trace.html">FoodTrace</a></h3>
-          <p>1st place out of 168 teams at HackCMU. Farm-to-shelf provenance where each batch is a Solana NFT, stations prove presence with rotating HMAC QR codes, and anyone can re-hash photos against the chain.</p>
+          <p>A food label that says &ldquo;organic&rdquo; is just a claim. FoodTrace lets a shopper check it. Each batch of produce becomes an NFT, and every handoff writes a photo fingerprint to it. Each station screen shows a QR code that changes every 90 seconds, so a worker has to stand there to log a stage.</p>
+          <p>My team of four built it in two days and took first out of 168 teams at HackCMU.</p>
           <p class="pin-links"><a href="posts/2026-09-food-trace.html">Write-up</a> &middot; <a href="https://github.com/jyeh2/Food-Trace">Source</a></p>
           <div class="tags">
             <span class="tag">Next.js</span>
@@ -74,10 +58,10 @@
       </div>
 
       <div class="card">
-        <img src="assets/cards/ml-surrogates.svg" alt="Schematic: a field-solver mesh with two coupled conductors feeding a PyTorch MLP that predicts in 0.5 microseconds within 0.14%">
+        <img src="assets/cards/ml-surrogates.svg" alt="Schematic: a field-solver mesh with two coupled conductors feeding a small neural network">
         <div class="card-body">
           <h3><a href="https://github.com/jyeh2/interconnect-cap-ml">ML Surrogates for Interconnect Parasitics</a></h3>
-          <p>A 2D finite-volume capacitance field solver in C++17 generates 4,292 labeled geometries, then a PyTorch MLP predicts line capacitance within 0.14% of the solver on held-out tests &mdash; replacing a ~1.8 s solve with a 0.5 &micro;s prediction &mdash; and holds under 1% just outside the training range, where an XGBoost baseline drifts past 20%.</p>
+          <p>I wrote a 2D capacitance field solver and used it to label 4,292 wire geometries. Then I trained a small model to predict the same capacitance. It matches the solver within 0.14% and answers in half a microsecond instead of 1.8 seconds. It also stays under 1% error just past its training range, where an XGBoost baseline drifted past 20%.</p>
           <p class="pin-links"><a href="https://github.com/jyeh2/interconnect-cap-ml">Source</a></p>
           <div class="tags">
             <span class="tag">C++17</span>
@@ -92,7 +76,7 @@
         <img src="assets/cards/kvsnap.jpg" alt="Bar chart of time to first token on a 15.6k-token Gemma 4 E4B prompt: llama.cpp cold 85 s, mistral.rs cold 54.4 s, mistral.rs cached 0.27 s">
         <div class="card-body">
           <h3>kvsnap: mistral.rs vs llama.cpp</h3>
-          <p>Gemma 4 time to first token from 54 s to 0.27 s on my X99 inference server, with a 17-line KV cache snapshot patch to mistral.rs.</p>
+          <p>An email agent I ran sent the same 15,600-token prompt on every step, and each step waited about 80 seconds before Gemma 4 said anything. A 17-line patch to mistral.rs keeps the cached prompt around, and the first token now arrives in 0.27 seconds. The post also compares mistral.rs and llama.cpp on the same card.</p>
           <div class="tags">
             <span class="tag">Rust</span>
             <span class="tag">mistral.rs</span>
@@ -105,7 +89,7 @@
         <img src="assets/cards/local-llm-benchmark.jpg" alt="Bar chart of extraction precision: Gemma 4 E4B 95%, Qwen3.5 4B 83%, Qwen3 8B 63%, Qwen2.5 3B 43%">
         <div class="card-body">
           <h3>Four Small LLMs on One 8GB Card</h3>
-          <p>Gemma 4 E4B and three Qwen models on schema-constrained extraction over 78 hand-labeled documents, run on the X99 server&rsquo;s CMP 40HX. Gemma led at 95% precision.</p>
+          <p>I tested Gemma 4 E4B and three Qwen models on pulling structured fields out of 78 documents I labeled by hand, all on the X99&rsquo;s 8GB mining card. Gemma reached 95% precision, and the smallest Qwen reached 43%.</p>
           <div class="tags">
             <span class="tag">Ollama</span>
             <span class="tag">Gemma 4</span>
@@ -118,11 +102,11 @@
         <img src="assets/cards/asfunding-chatbot.jpg" alt="AS Office of Student Organizations funding site">
         <div class="card-body">
           <h3><a href="https://github.com/jyeh2/Funding-Guide-ChatBot">AS Funding Chatbot</a></h3>
-          <p>Retrieval augmented chatbot using Pinecone and LangGraph for retrieval and GPT-4 for generation, built for Senate funding and reporting questions.</p>
+          <p>I built a chatbot that answers student organizations&rsquo; questions about Associated Students funding rules at UCSD. It looks up the relevant rules, and GPT-4 writes the answer.</p>
           <div class="tags">
             <span class="tag">Pinecone</span>
             <span class="tag">LangGraph</span>
-            <span class="tag">GPT4</span>
+            <span class="tag">GPT-4</span>
           </div>
         </div>
       </div>
@@ -131,7 +115,7 @@
         <img src="assets/cards/course-planner.jpg" alt="Course Planner chat and completed-courses UI">
         <div class="card-body">
           <h3><a href="https://github.com/jyeh2/UCSD_Course_Advisor_LLM">Course Planner</a></h3>
-          <p>LLM-powered course planning assistant for UCSD students, using Neo4j and FAISS for retrieval to help map out class schedules based on major requirements.</p>
+          <p>I built a chat assistant that helps UCSD students plan their classes around major requirements.</p>
           <div class="tags">
             <span class="tag">Neo4j</span>
             <span class="tag">FAISS</span>
@@ -142,10 +126,10 @@
       <div class="card">
         <img src="assets/cards/gpu-ml-replication.jpg" alt="COGS 118A final project paper title page">
         <div class="card-body">
-          <h3><a href="https://github.com/jyeh2/gpu-accelerated-empirical-ml-replication">GPU-Accelerated Empirical ML Replication</a></h3>
-          <p>Jupyter Notebook project comparing CuML (RAPIDS GPU-accelerated ML) against standard CPU implementations, run on A30 and V100 GPUs through UCSD's Datahub, with data compressed as tar.xz to fit storage quotas and results visualized across several notebooks.</p>
+          <h3><a href="https://github.com/jyeh2/gpu-accelerated-empirical-ml-replication">Supervised Learning on GPUs</a></h3>
+          <p>For COGS 118A, I replicated an empirical comparison of supervised learning methods, running it on GPUs with RAPIDS cuML instead of on CPUs. It ran on UCSD Datahub&rsquo;s A30s and my own V100.</p>
           <div class="tags">
-            <span class="tag">CuML</span>
+            <span class="tag">cuML</span>
             <span class="tag">RAPIDS</span>
             <span class="tag">CUDA</span>
           </div>
@@ -156,7 +140,7 @@
         <img src="assets/cards/hmm-word-classifier.jpg" alt="HMM speech recognition and fruit classification paper title page">
         <div class="card-body">
           <h3><a href="https://github.com/jyeh2/HMM-Word-Classifier">HMM Word Classifier</a></h3>
-          <p>Linguistics 168 (Computational Speech Processing) project using Hidden Markov Models to classify fruit names from audio pronunciation, using librosa for audio processing.</p>
+          <p>I trained Hidden Markov Models to recognize spoken fruit names for LING 168, a computational speech course.</p>
           <div class="tags">
             <span class="tag">Python</span>
             <span class="tag">librosa</span>
@@ -166,36 +150,36 @@
       </div>
     </div>
 
-    <h2 id="gpu-repair">GPU Repair Chronicles</h2>
+    <h2 id="gpu-repair">GPU Repairs</h2>
 
-    <p>Intel Arc cards I&rsquo;ve brought back or fixed up: SPI firmware dumps and reflashes, GSC firmware recovery, and a thermal pad swap. Photos from other repairs are <a href="bench/">from the bench</a>.</p>
+    <p>I fix broken graphics cards. The posts below follow an Intel Arc B580 I brought back by recovering and finally reflashing its firmware, plus a thermal pad guide for a B570. <a href="bench/">The bench page</a> has photos from other repairs, including an RTX 2080 that died after I pushed its overclock too far.</p>
 
     <div class="card-grid">
       <a class="card post-card" href="posts/2026-06-arc-b580-bios-flashing.html">
         <img src="assets/cards/arc-b580-bios-flashing.jpg" alt="Flashrom terminal session next to a disassembled Arc B580">
         <div class="card-body">
-          <h3>Intel Arc B580: The nuclear option(flash and dump)</h3>
+          <h3>Arc B580, part 3: Reflashing the SPI chip with a CH341A</h3>
         </div>
       </a>
 
       <a class="card post-card" href="posts/2026-06-arc-b580-opromdata-recovery.html">
         <img src="assets/cards/arc-b580-opromdata-recovery.jpg" alt="Device Manager showing Arc B580 in recovery mode">
         <div class="card-body">
-          <h3>Intel Arc B580: More GSC firmware recovery through igsc</h3>
+          <h3>Arc B580, part 2: Chasing a GuC crash through the firmware data</h3>
         </div>
       </a>
 
       <a class="card post-card" href="posts/2026-05-arc-b580-gsc-recovery.html">
         <img src="assets/cards/arc-b580-gsc-recovery.jpg" alt="Close-up of Arc B580 board components">
         <div class="card-body">
-          <h3>Intel Arc B580: GSC firmware recovery and xe bring-up issues</h3>
+          <h3>Arc B580, part 1: Recovering corrupted GSC firmware</h3>
         </div>
       </a>
 
       <a class="card post-card" href="posts/2026-03-arc-b570-thermalpads.html">
         <img src="assets/cards/arc-b570-thermalpads.jpg" alt="Thermal pad close-up on Arc B570 heatsink">
         <div class="card-body">
-          <h3>Intel Arc B570: Thermal Pads</h3>
+          <h3>Arc B570: Thermal pad thickness guide</h3>
         </div>
       </a>
     </div>
