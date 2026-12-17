@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" font-family="system-ui, sans-serif">
+<rect width="600" height="300" fill="#0e141c"/>
+<text x="80" y="78" fill="#e6edf3" font-size="22" font-weight="600">Repeated a known mistake</text>
+<text x="80" y="104" fill="#8b98a9" font-size="15">30 agent runs per arm, one lesson in memory</text>
+<text x="80" y="158" fill="#c9d1d9" font-size="16">No memory</text>
+<rect x="194" y="138" width="106" height="28" rx="4" fill="#d95926"/>
+<text x="312" y="158" fill="#e6edf3" font-size="16">11 of 30</text>
+<text x="80" y="200" fill="#c9d1d9" font-size="16">Cognee</text>
+<rect x="194" y="180" width="4" height="28" rx="4" fill="#3987e5"/>
+<text x="210" y="200" fill="#e6edf3" font-size="16">0 of 30</text>
+<text x="80" y="242" fill="#c9d1d9" font-size="16">Paste all</text>
+<rect x="194" y="222" width="4" height="28" rx="4" fill="#199e70"/>
+<text x="210" y="242" fill="#e6edf3" font-size="16">0 of 30</text>
+</svg>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Specful: Does Memory Stop an AI Agent Repeating a Mistake?</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/theme.js"></script>
+</head>
+
+<body>
+  <div class="container">
+
+    <a href="../">&larr; Projects</a>
+
+    <h1>Does memory stop an AI coding agent from repeating a mistake?</h1>
+
+    <p class="meta">
+      Specful is the project I built at the Agentic AI Hackathon 2.0 in December 2026. I tested it on 11 speed
+      fixes that I had made by hand in a Django web app in production use. The source and a longer report are on
+      <a href="https://github.com/jyeh2/Specful-Agents">GitHub</a>.
+    </p>
+
+    <p class="summary">
+      Specful hands a bug to an AI coding agent and judges its fix with hidden tests that the agent never sees. I
+      turned 11 of my own database fixes into Specful problems and ran an agent on them 297 times. The agent redid
+      8 of 10 fixes in every run. On one problem, a specific lesson in its memory cut a repeated mistake from 11 of
+      30 runs to 0 of 30.
+    </p>
+
+    <div class="highlights">
+      <a class="stat" href="#memory">
+        <span class="num">0 of 30</span>
+        <span class="what">Runs that repeated a known mistake with a specific lesson, against 11 of 30 without memory</span>
+      </a>
+      <a class="stat" href="#redid">
+        <span class="num">8 of 10</span>
+        <span class="what">My hand fixes that the agent redid in all three runs, with no memory</span>
+      </a>
+      <a class="stat" href="#budget">
+        <span class="num">297 runs</span>
+        <span class="what">About $22 of LLM credit, kept under budget by counting tokens</span>
+      </a>
+    </div>
+
+    <div class="table-wrap"><table class="data">
+      <thead>
+        <tr><th>Problem</th><th>Arm</th><th>Fix accepted</th><th>Repeated the seeded mistake</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>A</td><td>No memory</td><td>16 / 30</td><td><strong>11 / 30</strong></td></tr>
+        <tr><td>A</td><td>Cognee</td><td>21 / 30</td><td><strong>0 / 30</strong></td></tr>
+        <tr><td>A</td><td>Paste all lessons</td><td>24 / 30</td><td><strong>0 / 30</strong></td></tr>
+        <tr><td>B</td><td>No memory</td><td>12 / 29</td><td>14 / 29</td></tr>
+        <tr><td>B</td><td>Cognee</td><td>16 / 29</td><td>11 / 29</td></tr>
+        <tr><td>B</td><td>Paste all lessons</td><td>17 / 29</td><td>9 / 29</td></tr>
+        <tr><td>C</td><td>No memory</td><td>6 / 30</td><td>24 / 30</td></tr>
+        <tr><td>C</td><td>Cognee</td><td>1 / 30</td><td>29 / 30</td></tr>
+        <tr><td>C</td><td>Paste all lessons</td><td>3 / 30</td><td>27 / 30</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>How Specful judges a fix</h2>
+
+    <p>
+      Eleven endpoints in the app ran one database query for every row they listed. Endpoint A ran 120 SQL queries
+      for a list of 13 rows. I had fixed all eleven by hand, and I wrote tests for each fix from a spec.
+    </p>
+
+    <p>
+      For each fix, the agent starts from the commit before my change. Its prompt reads like an issue: the endpoint
+      is slow, and every response must stay the same. The agent never sees my tests or their names. Specful runs the
+      tests in a sandbox after the agent finishes. One target test checks that the query count stays flat as the
+      list grows. Between 9 and 22 behaviour tests check fields, values, order, permissions and status codes.
+      Specful accepts the fix only if all of them pass.
+    </p>
+
+    <p>
+      Before any agent ran, Specful checked each problem on the old code. Every behaviour test passed there, and
+      every target test failed. Specful also rejected my own first fix for problem A. That fix cut the queries from
+      120 to 4, but it broke 2 of 15 behaviour tests. I had needed a comparison over 100 datasets to find those two
+      changes by hand.
+    </p>
+
+    <h2 id="redid">The agent redid most of my fixes</h2>
+
+    <p>
+      I ran the agent three times on each of the 10 newer problems, with no memory. It solved 8 of them in all three
+      runs. It solved one problem once and another not at all. The agent was a DeepSeek V4.1 Flash model on Novita,
+      and it read about 47,000 tokens of backend code per run.
+    </p>
+
+    <h2 id="memory">Memory and repeated mistakes</h2>
+
+    <p>
+      Specful turns each rejected fix into a short lesson for the next agent. I ran problems A, B and C about 30
+      times in each of three arms. One arm had no lessons. The Cognee arm recalled lessons from a Cognee knowledge
+      graph that held all 9 seed lessons. The third arm pasted all 9 lessons into the prompt. Every run started from
+      the same memory, and no run passed a lesson to another.
+    </p>
+
+<figure class="chart"><svg viewBox="0 -14 720 392" role="img" aria-label="Runs that repeated a seeded mistake, by problem and arm. A No memory: 11 of 30; A Cognee: 0 of 30; A Paste all: 0 of 30; B No memory: 14 of 29; B Cognee: 11 of 29; B Paste all: 9 of 29; C No memory: 24 of 30; C Cognee: 29 of 30; C Paste all: 27 of 30." xmlns="http://www.w3.org/2000/svg">
+<text x="0" y="0" class="ptitle">Problem A</text>
+<line x1="110.0" y1="10" x2="110.0" y2="94" class="grid"/>
+<line x1="245.0" y1="10" x2="245.0" y2="94" class="grid"/>
+<line x1="380.0" y1="10" x2="380.0" y2="94" class="grid"/>
+<line x1="515.0" y1="10" x2="515.0" y2="94" class="grid"/>
+<line x1="650.0" y1="10" x2="650.0" y2="94" class="grid"/>
+<text x="100" y="30" class="lab" text-anchor="end">No memory</text>
+<g class="mark"><title>No memory: repeated the mistake in 11 of 30 runs</title><path d="M110,14 H304.0 Q308.0,14 308.0,18 V32 Q308.0,36 304.0,36 H110 Z" fill="#999999"/></g>
+<text x="316.0" y="30" class="val">11 of 30</text>
+<text x="100" y="58" class="lab" text-anchor="end">Cognee</text>
+<g class="mark"><title>Cognee: repeated the mistake in 0 of 30 runs</title><rect x="110" y="42" width="2" height="22" fill="#3987e5"/></g>
+<text x="118.0" y="58" class="val">0 of 30</text>
+<text x="100" y="86" class="lab" text-anchor="end">Paste all</text>
+<g class="mark"><title>Paste all: repeated the mistake in 0 of 30 runs</title><rect x="110" y="70" width="2" height="22" fill="#199e70"/></g>
+<text x="118.0" y="86" class="val">0 of 30</text>
+<text x="0" y="128" class="ptitle">Problem B</text>
+<line x1="110.0" y1="138" x2="110.0" y2="222" class="grid"/>
+<line x1="245.0" y1="138" x2="245.0" y2="222" class="grid"/>
+<line x1="380.0" y1="138" x2="380.0" y2="222" class="grid"/>
+<line x1="515.0" y1="138" x2="515.0" y2="222" class="grid"/>
+<line x1="650.0" y1="138" x2="650.0" y2="222" class="grid"/>
+<text x="100" y="158" class="lab" text-anchor="end">No memory</text>
+<g class="mark"><title>No memory: repeated the mistake in 14 of 29 runs</title><path d="M110,142 H366.6896551724138 Q370.6896551724138,142 370.6896551724138,146 V160 Q370.6896551724138,164 366.6896551724138,164 H110 Z" fill="#999999"/></g>
+<text x="378.7" y="158" class="val">14 of 29</text>
+<text x="100" y="186" class="lab" text-anchor="end">Cognee</text>
+<g class="mark"><title>Cognee: repeated the mistake in 11 of 29 runs</title><path d="M110,170 H310.8275862068965 Q314.8275862068965,170 314.8275862068965,174 V188 Q314.8275862068965,192 310.8275862068965,192 H110 Z" fill="#3987e5"/></g>
+<text x="322.8" y="186" class="val">11 of 29</text>
+<text x="100" y="214" class="lab" text-anchor="end">Paste all</text>
+<g class="mark"><title>Paste all: repeated the mistake in 9 of 29 runs</title><path d="M110,198 H273.58620689655174 Q277.58620689655174,198 277.58620689655174,202 V216 Q277.58620689655174,220 273.58620689655174,220 H110 Z" fill="#199e70"/></g>
+<text x="285.6" y="214" class="val">9 of 29</text>
+<text x="0" y="256" class="ptitle">Problem C</text>
+<line x1="110.0" y1="266" x2="110.0" y2="350" class="grid"/>
+<line x1="245.0" y1="266" x2="245.0" y2="350" class="grid"/>
+<line x1="380.0" y1="266" x2="380.0" y2="350" class="grid"/>
+<line x1="515.0" y1="266" x2="515.0" y2="350" class="grid"/>
+<line x1="650.0" y1="266" x2="650.0" y2="350" class="grid"/>
+<text x="100" y="286" class="lab" text-anchor="end">No memory</text>
+<g class="mark"><title>No memory: repeated the mistake in 24 of 30 runs</title><path d="M110,270 H538.0 Q542.0,270 542.0,274 V288 Q542.0,292 538.0,292 H110 Z" fill="#999999"/></g>
+<text x="550.0" y="286" class="val">24 of 30</text>
+<text x="100" y="314" class="lab" text-anchor="end">Cognee</text>
+<g class="mark"><title>Cognee: repeated the mistake in 29 of 30 runs</title><path d="M110,298 H628.0 Q632.0,298 632.0,302 V316 Q632.0,320 628.0,320 H110 Z" fill="#3987e5"/></g>
+<text x="640.0" y="314" class="val">29 of 30</text>
+<text x="100" y="342" class="lab" text-anchor="end">Paste all</text>
+<g class="mark"><title>Paste all: repeated the mistake in 27 of 30 runs</title><path d="M110,326 H592.0 Q596.0,326 596.0,330 V344 Q596.0,348 592.0,348 H110 Z" fill="#199e70"/></g>
+<text x="604.0" y="342" class="val">27 of 30</text>
+<text x="110.0" y="370" class="tick" text-anchor="middle">0%</text>
+<text x="245.0" y="370" class="tick" text-anchor="middle">25%</text>
+<text x="380.0" y="370" class="tick" text-anchor="middle">50%</text>
+<text x="515.0" y="370" class="tick" text-anchor="middle">75%</text>
+<text x="650.0" y="370" class="tick" text-anchor="middle">100%</text>
+</svg>    <figcaption>Figure 1. Share of runs that failed a check a seed lesson was about. About 30 runs per bar. Hover a
+      bar for counts.</figcaption>
+    </figure>
+
+    <p>
+      On problem A, repeated mistakes fell from 11 of 30 to 0 of 30 in both memory arms (Fisher exact test,
+      p = 0.0003). The lessons for A said what to do, for example "the total must round like the model's own total".
+      On problem B, the memory arms repeated the mistake less often, but the gap was within noise. On problem C,
+      memory did not help. Its lesson only named the failed check and gave no instruction.
+    </p>
+
+    <p>
+      Across all three problems, the agent repeated a seeded mistake in 55% of runs with no memory, 45% with Cognee
+      and 40% with pasted lessons. Neither gap is significant. Cognee and pasting did about as well as each other
+      with only 9 lessons to choose from.
+    </p>
+
+    <h2 id="budget">Running it on a budget</h2>
+
+    <p>
+      I had about $24 of Novita credit. Novita updates its balance hours late, so my benchmark runner priced the
+      token counts in each answer instead. It stopped when the next round of runs might not fit. The runs went three
+      at a time on my laptop overnight, and none of the 297 failed to return an answer.
+    </p>
+
+    <h2>Caveats</h2>
+
+    <ul>
+      <li>The memory result is strong on one problem only. On problems B and C, the gaps were within noise.</li>
+      <li>Each run saw the same 9 lessons. A long history might favour Cognee over pasting, and I did not test that.</li>
+      <li>I wrote the tests myself from my own specs. I left out 5 tests that checked behaviour my fixes changed on purpose.</li>
+      <li>All runs used one model. Another model might repeat different mistakes.</li>
+    </ul>
+
+  </div>
+</body>
+</html>
