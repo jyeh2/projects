@@ -48,130 +48,7 @@
       </a>
     </div>
 
-    <h2>Specs before code</h2>
-
-    <p>
-      In my first semester at CMU I took courses on quality assurance and formal methods, and I wanted to use both on
-      something real. For every endpoint I meant to speed up, I first wrote a spec: decision tables, equivalence
-      classes and a numbered list of tests. The tests took their expected values from the spec, never from running
-      the code.
-    </p>
-
-    <p>
-      I wrote the specs with LLMs. To fill in a decision table, we had to pin down every input a route accepted and
-      every kind of user who could call it. Those questions kept turning up permission and input bugs that earlier
-      reviews had missed. I put the speed work on hold and fixed security first.
-    </p>
-
-    <h2 id="points">Any member could give themselves unlimited points</h2>
-
-    <p>
-      The portal records attendance as RSVP, sign-in and check-off records. The code that creates them is careful:
-      you can only RSVP and sign in for yourself, only officers can check you off, and only during the event. Every
-      one of those checks lived in the code that creates a record.
-    </p>
-
-    <p>
-      The view was a Django REST Framework <code>ModelViewSet</code>, which also gives you routes to update a record.
-      Nobody wrote those on purpose, and no page in the app calls them. They had none of the checks, and the
-      serializer let you change the points, the action and the event. One request could turn your own sign-in into a
-      check-off worth any number of points, and points count toward the leaderboard and induction.
-    </p>
-
-    <p>
-      Every spec I wrote looked like Figure 1: definitions as predicates, then one rule per case, each with the
-      answer the endpoint must give. The original code&rsquo;s answers sit beside the spec&rsquo;s so the gaps show.
-    </p>
-
-    <figure class="diagram">
-      <svg viewBox="0 0 760 432" role="img" aria-labelledby="spec-title">
-        <title id="spec-title">Part of the spec for attendance records, written as predicates. A non-admin editing their own record now gets 403; the original code returned 200 and saved any field. An admin's edit changes only the points, and non-finite points give 400. A non-admin RSVP or sign-in on an event they cannot see gives 404; the original saved it. RSVP and sign-in always store 0 points.</title>
-        <g font-size="12" fill="#111111">
-          <rect x="10" y="10" width="740" height="112" rx="8" fill="#ffffff" stroke="#cccccc"/>
-          <text x="28" y="36" font-size="14" font-weight="600">Definitions</text>
-          <text x="28" y="62" font-family="mono" font-size="12.5">admin(u)</text>
-          <text x="138" y="62" font-family="mono" font-size="12.5" fill="#666666">⇔</text>
-          <text x="160" y="62" font-family="mono" font-size="12.5">u.is_superuser ∨ u ∈ officer</text>
-          <text x="28" y="84" font-family="mono" font-size="12.5">visible(u, e)</text>
-          <text x="138" y="84" font-family="mono" font-size="12.5" fill="#666666">⇔</text>
-          <text x="160" y="84" font-family="mono" font-size="12.5">admin(u) ∨ (¬e.is_draft ∧</text>
-          <text x="180" y="104" font-family="mono" font-size="12.5">(e.anon_viewable ∨ groups(u) ∩ e.view_groups ≠ ∅))</text>
-          <rect x="10" y="138" width="740" height="162" rx="8" fill="#ffffff" stroke="#cccccc"/>
-          <text x="28" y="164" font-size="14" font-weight="600">User u edits record r (PUT or PATCH)</text>
-          <text x="350" y="164" fill="#2c7a3a" font-size="12" font-weight="600">Spec</text>
-          <text x="575" y="164" fill="#666666" font-size="12" font-weight="600">Original code</text>
-          <text x="28" y="190" font-family="mono" font-size="12.5">¬admin(u) ∧ r.acted_on = u</text>
-          <text x="326" y="190" font-family="mono" font-size="12.5" fill="#666666">⇒</text>
-          <text x="350" y="190" font-family="mono" font-size="12.5" fill="#2c7a3a">403, r unchanged</text>
-          <text x="575" y="190" font-family="mono" font-size="12.5" fill="#b8502c">200, any field saved</text>
-          <text x="28" y="218" font-family="mono" font-size="12.5">¬admin(u) ∧ r.acted_on ≠ u</text>
-          <text x="326" y="218" font-family="mono" font-size="12.5" fill="#666666">⇒</text>
-          <text x="350" y="218" font-family="mono" font-size="12.5" fill="#2c7a3a">404</text>
-          <text x="575" y="218" font-family="mono" font-size="12.5" fill="#666666">404</text>
-          <text x="28" y="246" font-family="mono" font-size="12.5">admin(u) ∧ finite(points)</text>
-          <text x="326" y="246" font-family="mono" font-size="12.5" fill="#666666">⇒</text>
-          <text x="350" y="246" font-family="mono" font-size="12.5" fill="#2c7a3a">200, only r.points changes</text>
-          <text x="575" y="246" font-family="mono" font-size="12.5" fill="#b8502c">200, any field saved</text>
-          <text x="28" y="274" font-family="mono" font-size="12.5">admin(u) ∧ ¬finite(points)</text>
-          <text x="326" y="274" font-family="mono" font-size="12.5" fill="#666666">⇒</text>
-          <text x="350" y="274" font-family="mono" font-size="12.5" fill="#2c7a3a">400, r unchanged</text>
-          <text x="575" y="274" font-family="mono" font-size="12.5" fill="#b8502c">500, value saved</text>
-          <rect x="10" y="316" width="740" height="106" rx="8" fill="#ffffff" stroke="#cccccc"/>
-          <text x="28" y="342" font-size="14" font-weight="600">User u RSVPs or signs in to event e (POST)</text>
-          <text x="350" y="342" fill="#2c7a3a" font-size="12" font-weight="600">Spec</text>
-          <text x="575" y="342" fill="#666666" font-size="12" font-weight="600">Original code</text>
-          <text x="28" y="368" font-family="mono" font-size="12.5">¬admin(u) ∧ ¬visible(u, e)</text>
-          <text x="326" y="368" font-family="mono" font-size="12.5" fill="#666666">⇒</text>
-          <text x="350" y="368" font-family="mono" font-size="12.5" fill="#2c7a3a">404, checked first</text>
-          <text x="575" y="368" font-family="mono" font-size="12.5" fill="#b8502c">201, record saved</text>
-          <text x="28" y="396" font-family="mono" font-size="12.5">any u</text>
-          <text x="326" y="396" font-family="mono" font-size="12.5" fill="#666666">⇒</text>
-          <text x="350" y="396" font-family="mono" font-size="12.5" fill="#2c7a3a">stored points = 0</text>
-          <text x="575" y="396" font-family="mono" font-size="12.5" fill="#b8502c">points as sent</text>
-        </g>
-      </svg>
-      <figcaption>Figure 1. Part of the spec for attendance records, in the predicate form I wrote every spec in.
-        Red marks what the original code did where the spec disagrees. The first row is the bug: no check on
-        the update routes at all.</figcaption>
-    </figure>
-
-
-    <p>
-      Equivalence classes pick the test inputs: one or more values from every class of input the spec treats
-      differently. For the points on a record, that gives three classes.
-    </p>
-
-    <div class="table-wrap"><table class="data">
-      <thead>
-        <tr><th>Class of points value</th><th>Values the tests send</th><th>Spec</th><th>Original code</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Finite number</td><td>2, 3.5, 1500</td><td>Saved</td><td>Saved</td></tr>
-        <tr><td>Not a number</td><td>&quot;x&quot;</td><td>400</td><td>400</td></tr>
-        <tr><td>Not finite</td><td>&quot;Infinity&quot;, &quot;NaN&quot;</td><td><strong>400, nothing saved</strong></td><td>500, and Infinity was saved anyway</td></tr>
-      </tbody>
-    </table></div>
-
-
-    <p>
-      A code review looks at the routes the app uses. A spec has to say what every route of the class does, so this
-      one could not hide. The same round fixed login-free routes that returned member profiles, interview schedules
-      that every profile carried, house leaders who could promote themselves, and an open redirect after login.
-      The fixes are merged upstream, and the live site now answers a profile request without a login with 401.
-    </p>
-
-    <h2 id="queries">Fourteen endpoints with one query per row</h2>
-
-    <p>
-      Most of the slowness was the N+1 pattern: a list page ran one database query for every user or event it
-      showed, so it got slower as the chapter grew. The leaderboard ran 621 queries on my test data, and house
-      memberships ran 915. I rewrote 14 endpoints to run a fixed number of queries, with
-      <code>select_related</code>, <code>prefetch_related</code> or one grouped query, and checked with the spec
-      tests that every response stayed the same. The leaderboard now runs 5 queries, and house memberships 4.
-      Eleven of these fixes later became the test problems for <a href="2026-12-specful-memory-benchmark.html">Specful</a>.
-    </p>
-
-    <h2 id="busy">The busy night</h2>
+    <h2 id="busy">Results: the busy night</h2>
 
     <p>
       The main test simulates a busy night on the portal: members browsing, RSVPing, signing in and being checked
@@ -229,7 +106,7 @@
 <text x="418.6" y="386" class="tick" text-anchor="middle">40/s</text>
 <text x="572.9" y="386" class="tick" text-anchor="middle">60/s</text>
 </svg>
-    <figcaption>Figure 2. Requests served per second in a 16-minute busy night, and the share that failed.
+    <figcaption>Figure 1. Requests served per second in a 16-minute busy night, and the share that failed.
       A request fails after 60 seconds without an answer.</figcaption>
     </figure>
 
@@ -257,6 +134,129 @@
       with 36 requests failed or dropped; the fixed code&rsquo;s was 591 ms with none. Calling every read endpoint
       once each, the average response fell from 288 ms to 33 ms. An RSVP rush came out the same on both versions,
       as expected, because I did not change the RSVP code. Both handle 50 RSVPs a second and fail at 100.
+    </p>
+
+    <h2>Specs before code</h2>
+
+    <p>
+      In my first semester at CMU I took courses on quality assurance and formal methods, and I wanted to use both on
+      something real. For every endpoint I meant to speed up, I first wrote a spec: decision tables, equivalence
+      classes and a numbered list of tests. The tests took their expected values from the spec, never from running
+      the code.
+    </p>
+
+    <p>
+      I wrote the specs with LLMs. To fill in a decision table, we had to pin down every input a route accepted and
+      every kind of user who could call it. Those questions kept turning up permission and input bugs that earlier
+      reviews had missed. I put the speed work on hold and fixed security first.
+    </p>
+
+    <h2 id="points">Any member could give themselves unlimited points</h2>
+
+    <p>
+      The portal records attendance as RSVP, sign-in and check-off records. The code that creates them is careful:
+      you can only RSVP and sign in for yourself, only officers can check you off, and only during the event. Every
+      one of those checks lived in the code that creates a record.
+    </p>
+
+    <p>
+      The view was a Django REST Framework <code>ModelViewSet</code>, which also gives you routes to update a record.
+      Nobody wrote those on purpose, and no page in the app calls them. They had none of the checks, and the
+      serializer let you change the points, the action and the event. One request could turn your own sign-in into a
+      check-off worth any number of points, and points count toward the leaderboard and induction.
+    </p>
+
+    <p>
+      Every spec I wrote looked like Figure 2: definitions as predicates, then one rule per case, each with the
+      answer the endpoint must give. The original code&rsquo;s answers sit beside the spec&rsquo;s so the gaps show.
+    </p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 760 432" role="img" aria-labelledby="spec-title">
+        <title id="spec-title">Part of the spec for attendance records, written as predicates. A non-admin editing their own record now gets 403; the original code returned 200 and saved any field. An admin's edit changes only the points, and non-finite points give 400. A non-admin RSVP or sign-in on an event they cannot see gives 404; the original saved it. RSVP and sign-in always store 0 points.</title>
+        <g font-size="12" fill="#111111">
+          <rect x="10" y="10" width="740" height="112" rx="8" fill="#ffffff" stroke="#cccccc"/>
+          <text x="28" y="36" font-size="14" font-weight="600">Definitions</text>
+          <text x="28" y="62" font-family="mono" font-size="12.5">admin(u)</text>
+          <text x="138" y="62" font-family="mono" font-size="12.5" fill="#666666">⇔</text>
+          <text x="160" y="62" font-family="mono" font-size="12.5">u.is_superuser ∨ u ∈ officer</text>
+          <text x="28" y="84" font-family="mono" font-size="12.5">visible(u, e)</text>
+          <text x="138" y="84" font-family="mono" font-size="12.5" fill="#666666">⇔</text>
+          <text x="160" y="84" font-family="mono" font-size="12.5">admin(u) ∨ (¬e.is_draft ∧</text>
+          <text x="180" y="104" font-family="mono" font-size="12.5">(e.anon_viewable ∨ groups(u) ∩ e.view_groups ≠ ∅))</text>
+          <rect x="10" y="138" width="740" height="162" rx="8" fill="#ffffff" stroke="#cccccc"/>
+          <text x="28" y="164" font-size="14" font-weight="600">User u edits record r (PUT or PATCH)</text>
+          <text x="350" y="164" fill="#2c7a3a" font-size="12" font-weight="600">Spec</text>
+          <text x="575" y="164" fill="#666666" font-size="12" font-weight="600">Original code</text>
+          <text x="28" y="190" font-family="mono" font-size="12.5">¬admin(u) ∧ r.acted_on = u</text>
+          <text x="326" y="190" font-family="mono" font-size="12.5" fill="#666666">⇒</text>
+          <text x="350" y="190" font-family="mono" font-size="12.5" fill="#2c7a3a">403, r unchanged</text>
+          <text x="575" y="190" font-family="mono" font-size="12.5" fill="#b8502c">200, any field saved</text>
+          <text x="28" y="218" font-family="mono" font-size="12.5">¬admin(u) ∧ r.acted_on ≠ u</text>
+          <text x="326" y="218" font-family="mono" font-size="12.5" fill="#666666">⇒</text>
+          <text x="350" y="218" font-family="mono" font-size="12.5" fill="#2c7a3a">404</text>
+          <text x="575" y="218" font-family="mono" font-size="12.5" fill="#666666">404</text>
+          <text x="28" y="246" font-family="mono" font-size="12.5">admin(u) ∧ finite(points)</text>
+          <text x="326" y="246" font-family="mono" font-size="12.5" fill="#666666">⇒</text>
+          <text x="350" y="246" font-family="mono" font-size="12.5" fill="#2c7a3a">200, only r.points changes</text>
+          <text x="575" y="246" font-family="mono" font-size="12.5" fill="#b8502c">200, any field saved</text>
+          <text x="28" y="274" font-family="mono" font-size="12.5">admin(u) ∧ ¬finite(points)</text>
+          <text x="326" y="274" font-family="mono" font-size="12.5" fill="#666666">⇒</text>
+          <text x="350" y="274" font-family="mono" font-size="12.5" fill="#2c7a3a">400, r unchanged</text>
+          <text x="575" y="274" font-family="mono" font-size="12.5" fill="#b8502c">500, value saved</text>
+          <rect x="10" y="316" width="740" height="106" rx="8" fill="#ffffff" stroke="#cccccc"/>
+          <text x="28" y="342" font-size="14" font-weight="600">User u RSVPs or signs in to event e (POST)</text>
+          <text x="350" y="342" fill="#2c7a3a" font-size="12" font-weight="600">Spec</text>
+          <text x="575" y="342" fill="#666666" font-size="12" font-weight="600">Original code</text>
+          <text x="28" y="368" font-family="mono" font-size="12.5">¬admin(u) ∧ ¬visible(u, e)</text>
+          <text x="326" y="368" font-family="mono" font-size="12.5" fill="#666666">⇒</text>
+          <text x="350" y="368" font-family="mono" font-size="12.5" fill="#2c7a3a">404, checked first</text>
+          <text x="575" y="368" font-family="mono" font-size="12.5" fill="#b8502c">201, record saved</text>
+          <text x="28" y="396" font-family="mono" font-size="12.5">any u</text>
+          <text x="326" y="396" font-family="mono" font-size="12.5" fill="#666666">⇒</text>
+          <text x="350" y="396" font-family="mono" font-size="12.5" fill="#2c7a3a">stored points = 0</text>
+          <text x="575" y="396" font-family="mono" font-size="12.5" fill="#b8502c">points as sent</text>
+        </g>
+      </svg>
+      <figcaption>Figure 2. Part of the spec for attendance records, in the predicate form I wrote every spec in.
+        Red marks what the original code did where the spec disagrees. The first row is the bug: no check on
+        the update routes at all.</figcaption>
+    </figure>
+
+
+    <p>
+      Equivalence classes pick the test inputs: one or more values from every class of input the spec treats
+      differently. For the points on a record, that gives three classes.
+    </p>
+
+    <div class="table-wrap"><table class="data">
+      <thead>
+        <tr><th>Class of points value</th><th>Values the tests send</th><th>Spec</th><th>Original code</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Finite number</td><td>2, 3.5, 1500</td><td>Saved</td><td>Saved</td></tr>
+        <tr><td>Not a number</td><td>&quot;x&quot;</td><td>400</td><td>400</td></tr>
+        <tr><td>Not finite</td><td>&quot;Infinity&quot;, &quot;NaN&quot;</td><td><strong>400, nothing saved</strong></td><td>500, and Infinity was saved anyway</td></tr>
+      </tbody>
+    </table></div>
+
+
+    <p>
+      A code review looks at the routes the app uses. A spec has to say what every route of the class does, so this
+      one could not hide. The same round fixed login-free routes that returned member profiles, interview schedules
+      that every profile carried, house leaders who could promote themselves, and an open redirect after login.
+      The fixes are merged upstream, and the live site now answers a profile request without a login with 401.
+    </p>
+
+    <h2 id="queries">Fourteen endpoints with one query per row</h2>
+
+    <p>
+      Most of the slowness was the N+1 pattern: a list page ran one database query for every user or event it
+      showed, so it got slower as the chapter grew. The leaderboard ran 621 queries on my test data, and house
+      memberships ran 915. I rewrote 14 endpoints to run a fixed number of queries, with
+      <code>select_related</code>, <code>prefetch_related</code> or one grouped query, and checked with the spec
+      tests that every response stayed the same. The leaderboard now runs 5 queries, and house memberships 4.
+      Eleven of these fixes later became the test problems for <a href="2026-12-specful-memory-benchmark.html">Specful</a>.
     </p>
 
     <h2>Moving the test off my own server</h2>
