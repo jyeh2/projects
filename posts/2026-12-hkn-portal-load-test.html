@@ -13,7 +13,7 @@
 
     <a href="../">&larr; Projects</a>
 
-    <h1>I set out to make the HKN portal faster. The specs found security holes first.</h1>
+    <h1>Speeding up the HKN portal, and the security bugs I fixed first</h1>
 
     <p class="meta">
       The HKN Member Portal is the Django app I run for UCSD&rsquo;s HKN chapter. I did this work in a private fork
@@ -22,11 +22,11 @@
     </p>
 
     <p class="summary">
-      Before changing any slow endpoint, I wrote a formal spec for it. Writing the specs turned up security bugs, so
-      I fixed those first; the worst let any member give themselves unlimited points. Then I removed the
-      one-query-per-row pattern from 14 endpoints and load-tested the original code against the fixed code. At 10
-      times a busy night, the original failed 57% of requests. The fixed code failed none and served 3.2 times as
-      many.
+      I started by writing formal specs for the HKN portal endpoints I wanted to speed up. Writing them exposed
+      several security bugs, including one that let any member give themselves unlimited points, so I fixed those
+      first. Then I removed the one-query-per-row pattern from 14 endpoints and load-tested the original code
+      against the fixed code. At 10 times a busy night, the original failed 57% of requests. The fixed code failed
+      none and served 3.2 times as many.
     </p>
 
     <div class="highlights">
@@ -130,10 +130,10 @@
     </table></div>
 
     <p>
-      Two smaller tests agree. Loading pages at 5 a second, the original&rsquo;s 95th percentile was 14 seconds,
+      I also ran two smaller tests. Loading pages at 5 a second, the original&rsquo;s 95th percentile was 14 seconds,
       with 36 requests failed or dropped; the fixed code&rsquo;s was 591 ms with none. Calling every read endpoint
-      once each, the average response fell from 288 ms to 33 ms. An RSVP rush came out the same on both versions,
-      as expected, because I did not change the RSVP code. Both handle 50 RSVPs a second and fail at 100.
+      once each, the average response fell from 288 ms to 33 ms. I also ran an RSVP rush. It came out the same on
+      both versions, since I did not change the RSVP code: both handle 50 RSVPs a second and fail at 100.
     </p>
 
     <h2>Specs before code</h2>
@@ -154,7 +154,7 @@
     <h2 id="points">Any member could give themselves unlimited points</h2>
 
     <p>
-      The portal records attendance as RSVP, sign-in and check-off records. The code that creates them is careful:
+      The portal records attendance as RSVP, sign-in and check-off records. When you create one, the code checks that
       you can only RSVP and sign in for yourself, only officers can check you off, and only during the event. Every
       one of those checks lived in the code that creates a record.
     </p>
@@ -167,8 +167,9 @@
     </p>
 
     <p>
-      Every spec I wrote looked like Figure 2: definitions as predicates, then one rule per case, each with the
-      answer the endpoint must give. The original code&rsquo;s answers sit beside the spec&rsquo;s so the gaps show.
+      Figure 2 is part of the spec I wrote for these records. Every spec had this shape: definitions as predicates,
+      then one rule per case with the response the endpoint must give. I put the original code&rsquo;s responses
+      next to the spec&rsquo;s.
     </p>
 
     <figure class="diagram">
@@ -225,8 +226,8 @@
 
 
     <p>
-      Equivalence classes pick the test inputs: one or more values from every class of input the spec treats
-      differently. For the points on a record, that gives three classes.
+      To choose test inputs, I split each input into the classes the spec treats differently and tested at least
+      one value from each. The points on a record have three classes.
     </p>
 
     <div class="table-wrap"><table class="data">
@@ -242,8 +243,8 @@
 
 
     <p>
-      A code review looks at the routes the app uses. A spec has to say what every route of the class does, so this
-      one could not hide. The same round fixed login-free routes that returned member profiles, interview schedules
+      I found this bug because the spec had to cover every route the view exposes, including the update routes
+      that no page uses. The same round fixed login-free routes that returned member profiles, interview schedules
       that every profile carried, house leaders who could promote themselves, and an open redirect after login.
       The fixes are merged upstream, and the live site now answers a profile request without a login with 401.
     </p>

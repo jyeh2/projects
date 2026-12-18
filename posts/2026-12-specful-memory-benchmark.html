@@ -22,7 +22,7 @@
     </p>
 
     <p class="summary">
-      Specful hands a bug to an AI coding agent and judges its fix with hidden tests that the agent never sees. I
+      Specful gives an AI coding agent a bug to fix, then runs hidden tests against its changes. I
       turned 11 of my own database fixes into Specful problems and ran an agent on them 297 times. The agent redid
       8 of 10 fixes in every run. On one problem, a specific lesson in its memory cut a repeated mistake from 11 of
       30 runs to 0 of 30.
@@ -69,8 +69,8 @@
 
     <p>
       For each fix, the agent starts from the commit before my change. Its prompt reads like an issue: the endpoint
-      is slow, and every response must stay the same. The agent never sees my tests or their names. Specful runs the
-      tests in a sandbox after the agent finishes. One target test checks that the query count stays flat as the
+      is slow, and every response must stay the same. Specful runs my tests in a sandbox after the agent finishes,
+      so the agent can't read them or their names. One target test checks that the query count stays flat as the
       list grows. Between 9 and 22 behaviour tests check fields, values, order, permissions and status codes.
       Specful accepts the fix only if all of them pass.
     </p>
@@ -261,7 +261,7 @@
     <ul>
       <li>The memory result is strong on one problem only. On problems B and C, the gaps were within noise.</li>
       <li>Each run saw the same 9 lessons. A long history might favour Cognee over pasting, and I did not test that.</li>
-      <li>I wrote the tests myself from my own specs. I left out 5 tests that checked behaviour my fixes changed on purpose.</li>
+      <li>I wrote the tests from my own specs. I left out 5 tests because they checked behaviour I had changed on purpose.</li>
       <li>All runs used one model. Another model might repeat different mistakes.</li>
     </ul>
 

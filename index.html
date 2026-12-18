@@ -46,7 +46,7 @@
         <img src="assets/cards/hkn-load-test.svg" alt="Bar chart of requests served per second at 10 times a busy night: original code 16 with 57% failed, fixed code 53 with 0% failed">
         <div class="card-body">
           <h3>HKN Portal: Specs, Security and a Load Test</h3>
-          <p>I wrote a formal spec for every slow endpoint in the HKN portal before touching it. The specs turned up security bugs first, including one that let any member give themselves unlimited points. Then I removed the one-query-per-row pattern from 14 endpoints. At 10 times a busy night, the original code failed 57% of requests and the fixed code failed none.</p>
+          <p>I started by writing formal specs for the HKN portal endpoints I wanted to speed up. Writing them exposed several security bugs, including one that let any member give themselves unlimited points, and I fixed those first. Then I removed the one-query-per-row pattern from 14 endpoints. At 10 times a busy night, the original code failed 57% of requests and the fixed code failed none.</p>
           <div class="tags">
             <span class="tag">Django REST</span>
             <span class="tag">k6</span>
@@ -60,7 +60,7 @@
         <img src="assets/cards/specful-memory.svg" alt="Bar chart of runs that repeated a known mistake on problem A: no memory 11 of 30, Cognee 0 of 30, pasted lessons 0 of 30">
         <div class="card-body">
           <h3>Specful: Agents That Remember Mistakes</h3>
-          <p>Specful hands a bug to an AI coding agent and judges the fix with tests the agent never sees. I built it at the Agentic AI Hackathon 2.0. I turned 11 of my own Django speed fixes into Specful problems, and the agent redid 8 of 10 of them. On one problem, a specific lesson in memory cut a repeated mistake from 11 of 30 runs to 0 of 30.</p>
+          <p>Specful gives an AI coding agent a bug to fix, then runs hidden tests against its changes. I built it at the Agentic AI Hackathon 2.0. I turned 11 of my own Django speed fixes into Specful problems, and the agent redid 8 of 10 of them. On one problem, a specific lesson in memory cut a repeated mistake from 11 of 30 runs to 0 of 30.</p>
           <div class="tags">
             <span class="tag">Python</span>
             <span class="tag">Cognee</span>
@@ -73,7 +73,7 @@
         <a href="posts/2026-09-food-trace.html"><img src="assets/cards/food-trace.jpg" alt="FoodTrace verify page for a demo batch of organic tomatoes"></a>
         <div class="card-body">
           <h3><a href="posts/2026-09-food-trace.html">FoodTrace</a></h3>
-          <p>A food label that says &ldquo;organic&rdquo; is just a claim. FoodTrace lets a shopper check it. Each batch of produce becomes an NFT, and every handoff writes a photo fingerprint to it. Each station screen shows a QR code that changes every 90 seconds, so a worker has to stand there to log a stage.</p>
+          <p>FoodTrace records each batch of produce as an NFT on Solana. At every handoff, a worker scans the QR code on a station screen and a photo fingerprint is written to the NFT. The QR code changes every 90 seconds, so the worker has to be at the station to log a stage. A shopper can then check the batch&rsquo;s history.</p>
           <p>My team of four built it in two days and took first out of 168 teams at HackCMU.</p>
           <p class="pin-links"><a href="posts/2026-09-food-trace.html">Write-up</a> &middot; <a href="https://github.com/jyeh2/Food-Trace">Source</a></p>
           <div class="tags">
