@@ -51,8 +51,8 @@
     <h2 id="busy">Results: the busy night</h2>
 
     <p>
-      The main test simulates a busy night on the portal: members browsing, RSVPing, signing in and being checked
-      off, all at once, for 16 minutes. I ran it at 1, 5, 10 and 20 times a normal busy night, on the original code
+      The main test simulates members browsing the portal, RSVPing, signing in and getting checked off, all at
+      once, for 16 minutes. I ran it at 1, 5, 10 and 20 times a normal busy night, on the original code
       and on the fixed code, deploying from scratch before every run.
     </p>
 
@@ -141,8 +141,8 @@
     <p>
       In my first semester at CMU I took courses on quality assurance and formal methods, and I wanted to use both on
       something real. For every endpoint I meant to speed up, I first wrote a spec: decision tables, equivalence
-      classes and a numbered list of tests. The tests took their expected values from the spec, never from running
-      the code.
+      classes and a numbered list of tests. I took the tests&rsquo; expected values from the specs, not from
+      what the existing code returned.
     </p>
 
     <p>
@@ -161,8 +161,8 @@
 
     <p>
       The view was a Django REST Framework <code>ModelViewSet</code>, which also exposes routes to update a record,
-      even though the app never used them. They had none of the checks, and the serializer let you change the
-      points, the action and the event. One request could turn your own sign-in into a
+      even though the app never used them. Those routes didn&rsquo;t check any of the rules, and the serializer let a
+      member change the points, the action and the event. One request could turn your own sign-in into a
       check-off worth any number of points, and points count toward the leaderboard and induction.
     </p>
 
@@ -219,15 +219,14 @@
           <text x="575" y="396" font-family="mono" font-size="12.5" fill="#b8502c">points as sent</text>
         </g>
       </svg>
-      <figcaption>Figure 2. Part of the spec for attendance records, in the predicate form I wrote every spec in.
-        Red marks what the original code did where the spec disagrees. The first row is the bug: no check on
-        the update routes at all.</figcaption>
+      <figcaption>Figure 2. Part of the attendance-record spec, written as predicates. Red marks where the original
+        code disagreed with the spec. The first row is the missing check on the update routes.</figcaption>
     </figure>
 
 
     <p>
-      To choose test inputs, I split each input into the classes the spec treats differently and tested at least
-      one value from each. The points on a record have three classes.
+      I used equivalence classes to choose test inputs. For the points field, that meant three kinds of value:
+      finite numbers, non-numbers and non-finite numbers.
     </p>
 
     <div class="table-wrap"><table class="data">
@@ -243,10 +242,11 @@
 
 
     <p>
-      I found this bug because the spec had to cover every route the view exposes, including the update routes
-      that no page uses. The same round fixed login-free routes that returned member profiles, interview schedules
-      that every profile carried, house leaders who could promote themselves, and an open redirect after login.
-      The fixes are merged upstream, and the live site now answers a profile request without a login with 401.
+      No page in the app called the update routes. I only found the missing checks because the spec had to cover
+      every route the view exposes. I also fixed several other issues: routes that returned member profiles and
+      interview schedules without a login, a permission bug that let house leaders promote themselves, and an open
+      redirect after login. These fixes are merged upstream. The live site now returns 401 when someone requests a
+      member profile without logging in.
     </p>
 
     <h2 id="queries">Fourteen endpoints with one query per row</h2>
@@ -254,25 +254,25 @@
     <p>
       Most of the slow pages had N+1 queries: a list page queried the database separately for each user or event
       it showed, so the number of queries grew with the list. The leaderboard ran 621 queries on my test data, and house
-      memberships ran 915. I rewrote 14 endpoints to run a fixed number of queries, with
-      <code>select_related</code>, <code>prefetch_related</code> or one grouped query, and checked with the spec
-      tests that every response stayed the same. The leaderboard now runs 5 queries, and house memberships 4.
+      memberships ran 915. I rewrote 14 endpoints to run a fixed number of queries, using
+      <code>select_related</code>, <code>prefetch_related</code> or one grouped query. Then I ran the spec tests to
+      check that no response had changed. The leaderboard now runs 5 queries, and house memberships 4.
       I later reused eleven of these fixes as test problems for <a href="2026-12-specful-memory-benchmark.html">Specful</a>.
     </p>
 
     <h2>Moving the test off my own server</h2>
 
     <p>
-      I first ran the load tests at home on <a href="../x99/">the X99 build</a>: a Proxmox VM sized like an AWS
-      c5.large as the server, and a container running k6 and Ansible to send the traffic. At 20&times; the k6
+      I first ran the load tests at home on <a href="../x99/">the X99 build</a>. The server was a Proxmox VM sized
+      like an AWS c5.large, and a separate container ran k6 and Ansible to deploy the app and send the traffic. At 20&times; the k6
       container kept going down, probably out of memory. I checked journalctl but found no trace of anything.
       Then the whole host stopped responding. I'm away from the machine until the end of the month, so I
       haven't looked further.
     </p>
 
     <p>
-      So I moved both machines to Google Cloud: a c2d-highcpu-2 (2 vCPUs, 4 GB) as the server and a 4-vCPU,
-      16 GB machine for k6, in the same zone, 0.3 ms apart. Ansible wipes the server and deploys the commit under
+      So I moved both machines to Google Cloud. The server is a c2d-highcpu-2 with 2 vCPUs and 4 GB, and the k6
+      machine has 4 vCPUs and 16 GB. They run in the same zone, 0.3 ms apart. Ansible wipes the server and deploys the commit under
       test before every run, then seeds the same fake data: 2,300 users and about 27,000 attendance records, with no
       real member data. The 24 runs took 3 hours and 11 minutes and cost a few dollars. The k6 machine peaked at
       about 5 GB, more than the old container had.
