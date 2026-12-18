@@ -42,6 +42,10 @@
         <span class="num">43% &rarr; 7%</span>
         <span class="what">Peak server CPU at normal traffic, for the same requests</span>
       </a>
+      <a class="stat" href="#queries">
+        <span class="num">621 &rarr; 5</span>
+        <span class="what">Database queries for one leaderboard request, after removing the one-query-per-row pattern</span>
+      </a>
     </div>
 
     <h2>Specs before code</h2>
@@ -156,7 +160,7 @@
       The fixes are merged upstream, and the live site now answers a profile request without a login with 401.
     </p>
 
-    <h2>Fourteen endpoints with one query per row</h2>
+    <h2 id="queries">Fourteen endpoints with one query per row</h2>
 
     <p>
       Most of the slowness was the N+1 pattern: a list page ran one database query for every user or event it
