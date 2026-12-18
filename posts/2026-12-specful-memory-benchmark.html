@@ -75,6 +75,88 @@
       Specful accepts the fix only if all of them pass.
     </p>
 
+    <figure class="diagram">
+      <svg viewBox="0 0 760 340" role="img" aria-labelledby="specful-diagram-title">
+        <title id="specful-diagram-title">An issue-style prompt goes to the agent, which works in its own git worktree. The judge runs hidden tests the agent never sees and accepts or rejects the diff. A rejected fix becomes a leak-checked lesson stored in Cognee, and the next agent's prompt recalls the lessons for that problem.</title>
+        <defs>
+          <marker id="sp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#3b6aa8"/>
+          </marker>
+          <marker id="sp-arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#666666"/>
+          </marker>
+          <marker id="sp-arrow-mem" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#7a4bb8"/>
+          </marker>
+        </defs>
+
+        <g font-size="12" fill="#111111">
+          <!-- hidden grader -->
+          <rect x="400" y="10" width="170" height="60" rx="8" fill="#eeeeee" stroke="#cccccc" stroke-dasharray="5 4"/>
+          <text x="485" y="35" text-anchor="middle" font-size="14" font-weight="600">Hidden grader</text>
+          <text x="485" y="54" text-anchor="middle" fill="#666666">tests the agent never sees</text>
+          <line x1="485" y1="70" x2="485" y2="106" stroke="#666666" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#sp-arrow-muted)"/>
+
+          <!-- issue prompt -->
+          <rect x="10" y="110" width="150" height="80" rx="8" fill="#ffffff" stroke="#cccccc"/>
+          <text x="85" y="140" text-anchor="middle" font-size="14" font-weight="600">Issue prompt</text>
+          <text x="85" y="160" text-anchor="middle" fill="#666666">endpoint is slow;</text>
+          <text x="85" y="175" text-anchor="middle" fill="#666666">keep every response</text>
+
+          <line x1="160" y1="150" x2="206" y2="150" stroke="#3b6aa8" stroke-width="2" marker-end="url(#sp-arrow)"/>
+
+          <!-- agent -->
+          <rect x="210" y="110" width="150" height="80" rx="8" fill="#ffffff" stroke="#cccccc"/>
+          <text x="285" y="140" text-anchor="middle" font-size="14" font-weight="600">Agent</text>
+          <text x="285" y="160" text-anchor="middle" fill="#666666">DeepSeek V4.1 Flash</text>
+          <text x="285" y="175" text-anchor="middle" fill="#666666">in its own git worktree</text>
+
+          <line x1="360" y1="150" x2="396" y2="150" stroke="#3b6aa8" stroke-width="2" marker-end="url(#sp-arrow)"/>
+          <text x="378" y="140" text-anchor="middle" fill="#666666" font-size="11">diff</text>
+
+          <!-- judge -->
+          <rect x="400" y="110" width="170" height="80" rx="8" fill="#ffffff" stroke="#cccccc"/>
+          <text x="485" y="140" text-anchor="middle" font-size="14" font-weight="600">Judge</text>
+          <text x="485" y="160" text-anchor="middle" fill="#666666">1 target test</text>
+          <text x="485" y="175" text-anchor="middle" fill="#666666">9 to 22 behaviour tests</text>
+
+          <!-- verdicts -->
+          <line x1="570" y1="128" x2="606" y2="128" stroke="#3b6aa8" stroke-width="2" marker-end="url(#sp-arrow)"/>
+          <line x1="570" y1="172" x2="606" y2="172" stroke="#3b6aa8" stroke-width="2" marker-end="url(#sp-arrow)"/>
+          <rect x="610" y="110" width="140" height="36" rx="6" fill="#ffffff" stroke="#2c7a3a" stroke-width="1.5"/>
+          <text x="680" y="133" text-anchor="middle" font-weight="600" fill="#2c7a3a">Accepted</text>
+          <rect x="610" y="154" width="140" height="36" rx="6" fill="#ffffff" stroke="#b8502c" stroke-width="1.5"/>
+          <text x="680" y="177" text-anchor="middle" font-weight="600" fill="#b8502c">Rejected</text>
+
+          <!-- rejected to lesson -->
+          <line x1="680" y1="190" x2="680" y2="246" stroke="#7a4bb8" stroke-width="2" marker-end="url(#sp-arrow-mem)"/>
+          <text x="690" y="222" fill="#666666" font-size="11">why it failed</text>
+
+          <!-- lesson -->
+          <rect x="610" y="250" width="140" height="80" rx="8" fill="#ffffff" stroke="#cccccc"/>
+          <text x="680" y="280" text-anchor="middle" font-size="14" font-weight="600">Lesson</text>
+          <text x="680" y="300" text-anchor="middle" fill="#666666">from public hints,</text>
+          <text x="680" y="315" text-anchor="middle" fill="#666666">leak-checked</text>
+
+          <line x1="610" y1="290" x2="574" y2="290" stroke="#7a4bb8" stroke-width="2" marker-end="url(#sp-arrow-mem)"/>
+
+          <!-- cognee -->
+          <rect x="400" y="250" width="170" height="80" rx="8" fill="#ffffff" stroke="#7a4bb8" stroke-width="1.5"/>
+          <text x="485" y="280" text-anchor="middle" font-size="14" font-weight="600">Cognee memory</text>
+          <text x="485" y="300" text-anchor="middle" fill="#666666">knowledge graph</text>
+          <text x="485" y="315" text-anchor="middle" fill="#666666">of lessons</text>
+
+          <!-- recall into the next agent's prompt -->
+          <path d="M400,290 H285 V194" fill="none" stroke="#7a4bb8" stroke-width="2" marker-end="url(#sp-arrow-mem)"/>
+          <text x="275" y="230" text-anchor="end" fill="#666666" font-size="11">next run: recall the</text>
+          <text x="275" y="244" text-anchor="end" fill="#666666" font-size="11">lessons for this problem</text>
+          <text x="275" y="258" text-anchor="end" fill="#666666" font-size="11">and add them to the prompt</text>
+        </g>
+      </svg>
+      <figcaption>Figure 1. How Specful runs one attempt. The judge accepts a fix only if the target test now passes
+        and every behaviour test still passes. A rejected fix becomes a lesson for the next agent.</figcaption>
+    </figure>
+
     <p>
       Before any agent ran, Specful checked each problem on the old code. Every behaviour test passed there, and
       every target test failed. Specful also rejected my own first fix for problem A. That fix cut the queries from
@@ -150,8 +232,7 @@
 <text x="380.0" y="370" class="tick" text-anchor="middle">50%</text>
 <text x="515.0" y="370" class="tick" text-anchor="middle">75%</text>
 <text x="650.0" y="370" class="tick" text-anchor="middle">100%</text>
-</svg>    <figcaption>Figure 1. Share of runs that failed a check a seed lesson was about. About 30 runs per bar. Hover a
-      bar for counts.</figcaption>
+</svg>    <figcaption>Figure 2. Share of runs that failed a check a seed lesson was about. About 30 runs per bar.</figcaption>
     </figure>
 
     <p>
