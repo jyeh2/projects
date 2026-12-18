@@ -146,23 +146,23 @@
     </p>
 
     <p>
-      I wrote the specs with LLMs. To fill in a decision table, we had to pin down every input a route accepted and
-      every kind of user who could call it. Those questions kept turning up permission and input bugs that earlier
-      reviews had missed. I put the speed work on hold and fixed security first.
+      I wrote the specs with LLMs. Filling in the decision tables meant checking every input a route accepted and
+      every kind of user who could call it. Doing that, I found several permission and input-validation bugs that
+      earlier code reviews had missed. I put the speed work on hold and fixed those first.
     </p>
 
     <h2 id="points">Any member could give themselves unlimited points</h2>
 
     <p>
-      The portal records attendance as RSVP, sign-in and check-off records. When you create one, the code checks that
-      you can only RSVP and sign in for yourself, only officers can check you off, and only during the event. Every
-      one of those checks lived in the code that creates a record.
+      The portal tracks attendance with RSVP, sign-in and check-off records. The endpoint that creates a record
+      enforced the rules: members could only RSVP and sign in for themselves, and only officers could check them
+      off, during the event. Those checks were only in the create code.
     </p>
 
     <p>
-      The view was a Django REST Framework <code>ModelViewSet</code>, which also gives you routes to update a record.
-      Nobody wrote those on purpose, and no page in the app calls them. They had none of the checks, and the
-      serializer let you change the points, the action and the event. One request could turn your own sign-in into a
+      The view was a Django REST Framework <code>ModelViewSet</code>, which also exposes routes to update a record,
+      even though the app never used them. They had none of the checks, and the serializer let you change the
+      points, the action and the event. One request could turn your own sign-in into a
       check-off worth any number of points, and points count toward the leaderboard and induction.
     </p>
 
@@ -252,12 +252,12 @@
     <h2 id="queries">Fourteen endpoints with one query per row</h2>
 
     <p>
-      Most of the slowness was the N+1 pattern: a list page ran one database query for every user or event it
-      showed, so it got slower as the chapter grew. The leaderboard ran 621 queries on my test data, and house
+      Most of the slow pages had N+1 queries: a list page queried the database separately for each user or event
+      it showed, so the number of queries grew with the list. The leaderboard ran 621 queries on my test data, and house
       memberships ran 915. I rewrote 14 endpoints to run a fixed number of queries, with
       <code>select_related</code>, <code>prefetch_related</code> or one grouped query, and checked with the spec
       tests that every response stayed the same. The leaderboard now runs 5 queries, and house memberships 4.
-      Eleven of these fixes later became the test problems for <a href="2026-12-specful-memory-benchmark.html">Specful</a>.
+      I later reused eleven of these fixes as test problems for <a href="2026-12-specful-memory-benchmark.html">Specful</a>.
     </p>
 
     <h2>Moving the test off my own server</h2>
@@ -265,9 +265,9 @@
     <p>
       I first ran the load tests at home on <a href="../x99/">the X99 build</a>: a Proxmox VM sized like an AWS
       c5.large as the server, and a container running k6 and Ansible to send the traffic. At 20&times; the k6
-      container kept going down, most likely out of memory. I checked journalctl, but it left no trace of
-      anything, so it is hard to say. Then the whole host stopped responding, and I am away from it until the end
-      of the month.
+      container kept going down, probably out of memory. I checked journalctl but found no trace of anything.
+      Then the whole host stopped responding. I'm away from the machine until the end of the month, so I
+      haven't looked further.
     </p>
 
     <p>
