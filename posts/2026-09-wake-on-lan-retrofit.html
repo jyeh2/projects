@@ -20,6 +20,13 @@
 
     <p class="series"><a href="../x99/">X99 build</a> series: <a href="2026-08-200-bucks-inference-machine.html">The build</a> &middot; <a href="2026-09-kvsnap-kv-cache-reuse.html">mistral.rs vs llama.cpp</a> &middot; <a href="2026-09-local-llm-extraction-benchmark.html">Four LLMs compared</a> &middot; <a class="current" href="2026-09-wake-on-lan-retrofit.html">Wake on LAN</a> &middot; <a href="2026-10-x99-rebar-flashing.html">ReBar BIOS mod</a> &middot; <a href="2026-10-cmp40hx-unlock.html">CMP 40HX unlock</a> &middot; <a href="2026-10-v100-vfio-rpc.html">V100 + VFIO</a> &middot; <a href="2026-11-kabangy-proxmox.html">Proxmox</a></p>
 
+    <p class="update">
+      <strong>Update, December 2026:</strong> the relay's IN wire moved from pin 7 to pin 12 (<code>gpiochip0</code>
+      line 7), so every wire now sits in the header's inner column, and a 40&nbsp;mm 5V fan joined it.
+      <code>pcpower</code> now drives <code>7=1</code>. Tested: the PC powers on, and stays on when the Pi reboots.
+      See <a href="#wiring">Wiring</a>.
+    </p>
+
     <h2>Overview</h2>
 
     <p>
@@ -39,7 +46,7 @@
 
     <figure class="diagram">
       <svg viewBox="0 0 760 330" role="img" aria-labelledby="wol-diagram-title">
-        <title id="wol-diagram-title">Phone sends a magic packet over Tailscale to the Orange Pi listener, which runs four checks, then pcpower drives GPIO pin 7 to close a relay across the X99's power switch header</title>
+        <title id="wol-diagram-title">Phone sends a magic packet over Tailscale to the Orange Pi listener, which runs four checks, then pcpower drives GPIO pin 12 to close a relay across the X99's power switch header</title>
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" fill="#3b6aa8"/>
@@ -89,11 +96,11 @@
           <!-- pcpower -->
           <rect x="250" y="230" width="140" height="80" rx="8" fill="#ffffff" stroke="#cccccc"/>
           <text x="320" y="265" text-anchor="middle" font-size="14" font-weight="600">pcpower</text>
-          <text x="320" y="285" text-anchor="middle" fill="#666666">gpioset, line 6</text>
+          <text x="320" y="285" text-anchor="middle" fill="#666666">gpioset, line 7</text>
 
           <!-- pcpower to relay -->
           <line x1="390" y1="270" x2="456" y2="270" stroke="#3b6aa8" stroke-width="2" marker-end="url(#arrow)"/>
-          <text x="423" y="258" text-anchor="middle" fill="#666666" font-size="11">pin 7</text>
+          <text x="423" y="258" text-anchor="middle" fill="#666666" font-size="11">pin 12</text>
           <text x="423" y="288" text-anchor="middle" fill="#666666" font-size="11">300 ms</text>
 
           <!-- relay -->
@@ -118,8 +125,8 @@
     <h2>Hardware</h2>
 
     <p>
-      The Pi drives a single-channel 5V relay module (Songle SRD-05VDC-SL-C on a CW-025 board) from physical pin 7,
-      which is line 6 on <code>gpiochip0</code> (PA6). The pin only outputs 3.3V at a few mA, which isn't enough to
+      The Pi drives a single-channel 5V relay module (Songle SRD-05VDC-SL-C on a CW-025 board) from physical pin 12,
+      which is line 7 on <code>gpiochip0</code> (PA07). The pin only outputs 3.3V at a few mA, which isn't enough to
       move a relay coil directly. The module's input stage, set to trigger on high with the H jumper, takes that small
       signal and switches the coil's 70 to 90 mA from the Pi's 5V pin.
     </p>
@@ -135,6 +142,43 @@
 
     <a href="#img2"><img src="../assets/wake-on-lan/orange-pi-relay.jpg" alt="Orange Pi Zero GPIO header wired to the relay module, with the relay's output leads running to the motherboard"></a>
     <a class="lightbox" id="img2" href="#"><img src="../assets/wake-on-lan/orange-pi-relay.jpg" alt="Orange Pi Zero GPIO header wired to the relay module, with the relay's output leads running to the motherboard"></a>
+
+    <h2 id="wiring">Wiring</h2>
+
+    <p>
+      The board is the original Orange Pi Zero (H2+), hostname <code>orangepizero</code>, on Armbian. Hold it with the
+      Ethernet and USB ports at the top and the micro USB port at the bottom. The 26 pin header is on the right edge,
+      with pin 1 at the bottom. Odd pins sit in the outer column along the edge, even pins in the inner column.
+      Every wire below is on an even pin in the inner column, counted up from the bottom.
+      (<a href="https://forum.armbian.com/topic/28674-text-version-of-orange-pi-zero-pinout/">Pinout reference</a>.)
+    </p>
+
+    <div class="table-wrap">
+      <table class="data">
+        <tr><th>Wire</th><th>Pin</th><th>Position in inner column</th><th>Signal</th></tr>
+        <tr><td>Relay DC+</td><td>2</td><td>1st from bottom</td><td>5V</td></tr>
+        <tr><td>Fan red</td><td>4</td><td>2nd from bottom</td><td>5V</td></tr>
+        <tr><td>Relay DC&minus;</td><td>6</td><td>3rd from bottom</td><td>GND</td></tr>
+        <tr><td>Relay IN</td><td>12</td><td>6th from bottom</td><td>PA07 (SIM_CLK), <code>gpiochip0</code> line 7</td></tr>
+        <tr><td>Fan black</td><td>14</td><td>7th from bottom</td><td>GND</td></tr>
+      </table>
+    </div>
+
+    <p>
+      The relay's COM and NO terminals go to the two <code>PWR_SW</code> pins; polarity doesn't matter there. The
+      module's H/L jumper stays on H, so a high signal closes the relay. The 40&nbsp;mm 5V fan runs straight off the
+      header, with no GPIO. The 13 pin header on the left edge stays empty; its top two pins (5V, GND) are a backup
+      spot for the fan.
+    </p>
+
+    <p>
+      The relay's IN wire used to sit on pin 7 (PA06, line 6) in the outer column. In December 2026 it moved to pin 12
+      so every wire shares the inner column, and the PC still powers on and stays on across Pi reboots. The <code>gpioset</code> line in <code>pcpower</code> has to match: <code>7=1</code>
+      for pin 12. To check the script and that nothing else has claimed the line (it should say <code>unused</code>):
+    </p>
+
+<pre><code>grep gpioset /usr/local/bin/pcpower
+gpioinfo -c gpiochip0 7</code></pre>
 
     <h2>The magic packet</h2>
 
@@ -242,10 +286,10 @@ else
     DURATION="300ms"
 fi
 
-gpioset -c gpiochip0 -t "${DURATION},0" 6=1</code></pre>
+gpioset -c gpiochip0 -t "${DURATION},0" 7=1</code></pre>
 
     <p>
-      <code>6=1</code> drives line 6 high, and <code>-t "300ms,0"</code> flips it back low after 300 ms. The trailing
+      <code>7=1</code> drives line 7 (pin 12) high, and <code>-t "300ms,0"</code> flips it back low after 300 ms. The trailing
       <code>0</code> tells <code>gpioset</code> to exit once done. <code>pcpower hold</code> holds for 5 seconds
       instead, which forces the PC off the same way holding the physical button would.
     </p>

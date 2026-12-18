@@ -245,6 +245,19 @@
       </table>
     </div>
 
+    <h3>Power control (Orange Pi Zero)</h3>
+    <p>An Orange Pi Zero (<code>orangepizero</code>, Armbian) presses the power button through a relay; the <a href="../posts/2026-09-wake-on-lan-retrofit.html">Wake on LAN post</a> covers the listener. All wires sit in the inner (even) column of the 26 pin header, counted up from the micro USB end.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <tr><th>Wire</th><th>Pin</th><th>Signal</th></tr>
+        <tr><td>Relay DC+ / DC&minus;</td><td>2 / 6</td><td>5V / GND</td></tr>
+        <tr><td>Relay IN</td><td>12</td><td>PA07, <code>gpiochip0</code> line 7 (<code>pcpower</code> uses <code>7=1</code>)</td></tr>
+        <tr><td>Relay COM / NO</td><td>&ndash;</td><td>X99 <code>PWR_SW</code> header, either way round; jumper on H</td></tr>
+        <tr><td>Fan (40 mm, 5V) red / black</td><td>4 / 14</td><td>5V / GND</td></tr>
+      </table>
+    </div>
+    <p><code>pcpower</code> gives a 300 ms press to start the PC; <code>pcpower hold</code> gives a 5 s press to force it off.</p>
+
     <h3>GPU slots</h3>
     <div class="table-wrap">
       <table class="data">
