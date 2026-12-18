@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" font-family="system-ui, sans-serif">
+<rect width="600" height="300" fill="#0e141c"/>
+<text x="80" y="78" fill="#e6edf3" font-size="22" font-weight="600">Requests served at 10&#215; a busy night</text>
+<text x="80" y="104" fill="#8b98a9" font-size="15">16-minute simulated night, same server and data</text>
+<text x="80" y="158" fill="#c9d1d9" font-size="16">Original</text>
+<rect x="194" y="138" width="91" height="28" rx="4" fill="#999999"/>
+<text x="297" y="158" fill="#e6edf3" font-size="16">16/s, 57% failed</text>
+<text x="80" y="200" fill="#c9d1d9" font-size="16">Fixed</text>
+<rect x="194" y="180" width="300" height="28" rx="4" fill="#3987e5"/>
+<text x="506" y="200" fill="#e6edf3" font-size="16">53/s</text>
+<text x="80" y="242" fill="#c9d1d9" font-size="16">Fixed: 0% failed, 7 ms median</text>
+</svg>

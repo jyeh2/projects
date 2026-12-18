@@ -23,7 +23,7 @@
           <img class="pin-img" src="assets/cards/hkn-portal.jpg" alt="HKN Member Portal events page">
           <h3><a href="https://portal.hknucsd.com">HKN Member Portal</a></h3>
           <p>I run the member portal for UCSD&rsquo;s HKN chapter. About 2,300 people use it each month to sign up for events and track their induction and outreach hours. GitHub Actions deploys every push to EC2.</p>
-          <p class="pin-links"><a href="https://portal.hknucsd.com">Live site</a> &middot; <a href="https://github.com/HKN-UCSD/hkn-portal">Source</a></p>
+          <p class="pin-links"><a href="https://portal.hknucsd.com">Live site</a> &middot; <a href="posts/2026-12-hkn-portal-load-test.html">Load test write-up</a> &middot; <a href="https://github.com/HKN-UCSD/hkn-portal">Source</a></p>
           <div class="tags"><span class="tag">Django REST</span><span class="tag">Svelte</span><span class="tag">AWS</span><span class="tag">GitHub Actions</span></div>
         </div>
         <div class="card pin">
@@ -42,6 +42,20 @@
     <h2>Software</h2>
 
     <div class="card-grid">
+      <a class="card post-card" href="posts/2026-12-hkn-portal-load-test.html">
+        <img src="assets/cards/hkn-load-test.svg" alt="Bar chart of requests served per second at 10 times a busy night: original code 16 with 57% failed, fixed code 53 with 0% failed">
+        <div class="card-body">
+          <h3>HKN Portal: Specs, Security and a Load Test</h3>
+          <p>I wrote a formal spec for every slow endpoint in the HKN portal before touching it. The specs turned up security bugs first, including one that let any member give themselves unlimited points. Then I removed the one-query-per-row pattern from 14 endpoints. At 10 times a busy night, the original code failed 57% of requests and the fixed code failed none.</p>
+          <div class="tags">
+            <span class="tag">Django REST</span>
+            <span class="tag">k6</span>
+            <span class="tag">Ansible</span>
+            <span class="tag">Google Cloud</span>
+          </div>
+        </div>
+      </a>
+
       <a class="card post-card" href="posts/2026-12-specful-memory-benchmark.html">
         <img src="assets/cards/specful-memory.svg" alt="Bar chart of runs that repeated a known mistake on problem A: no memory 11 of 30, Cognee 0 of 30, pasted lessons 0 of 30">
         <div class="card-body">

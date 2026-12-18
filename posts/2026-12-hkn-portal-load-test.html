@@ -1,0 +1,215 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HKN Portal: Load Testing My Own Speed Fixes</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/theme.js"></script>
+</head>
+
+<body>
+  <div class="container">
+
+    <a href="../">&larr; Projects</a>
+
+    <h1>I set out to make the HKN portal faster. The specs found security holes first.</h1>
+
+    <p class="meta">
+      The HKN Member Portal is the Django app I run for UCSD&rsquo;s HKN chapter. I did this work in a private fork
+      in November and December 2026, and ran the final load test on Google Cloud on 18 December. The source is on
+      <a href="https://github.com/HKN-UCSD/hkn-portal">GitHub</a>.
+    </p>
+
+    <p class="summary">
+      Before changing any slow endpoint, I wrote a formal spec for it. Writing the specs turned up security bugs, so
+      I fixed those first; the worst let any member give themselves unlimited points. Then I removed the
+      one-query-per-row pattern from 14 endpoints and load-tested the original code against the fixed code. At 10
+      times a busy night, the original failed 57% of requests. The fixed code failed none and served 3.2 times as
+      many.
+    </p>
+
+    <div class="highlights">
+      <a class="stat" href="#busy">
+        <span class="num">0%</span>
+        <span class="what">Requests that failed at 10&times; a busy night, against 57% on the original code</span>
+      </a>
+      <a class="stat" href="#busy">
+        <span class="num">3.2&times;</span>
+        <span class="what">Requests served per second at 10&times;: 52.9 against 16.1</span>
+      </a>
+      <a class="stat" href="#busy">
+        <span class="num">43% &rarr; 7%</span>
+        <span class="what">Peak server CPU at normal traffic, for the same requests</span>
+      </a>
+    </div>
+
+    <h2>Specs before code</h2>
+
+    <p>
+      In my first semester at CMU I took courses on quality assurance and formal methods, and I wanted to use both on
+      something real. For every endpoint I meant to speed up, I first wrote a spec: decision tables, equivalence
+      classes and a numbered list of tests. The tests took their expected values from the spec, never from running
+      the code.
+    </p>
+
+    <p>
+      I wrote the specs with LLMs. To fill in a decision table, we had to pin down every input a route accepted and
+      every kind of user who could call it. Those questions kept turning up permission and input bugs that earlier
+      reviews had missed. I put the speed work on hold and fixed security first.
+    </p>
+
+    <h2 id="points">Any member could give themselves unlimited points</h2>
+
+    <p>
+      The portal records attendance as RSVP, sign-in and check-off records. The code that creates them is careful:
+      you can only RSVP and sign in for yourself, only officers can check you off, and only during the event. Every
+      one of those checks lived in the code that creates a record.
+    </p>
+
+    <p>
+      The view was a Django REST Framework <code>ModelViewSet</code>, which also gives you routes to update a record.
+      Nobody wrote those on purpose, and no page in the app calls them. They had none of the checks, and the
+      serializer let you change the points, the action and the event. One request could turn your own sign-in into a
+      check-off worth any number of points, and points count toward the leaderboard and induction.
+    </p>
+
+    <p>
+      A code review looks at the routes the app uses. A spec has to say what every route of the class does, so this
+      one could not hide. The same round fixed login-free routes that returned member profiles, interview schedules
+      that every profile carried, house leaders who could promote themselves, and an open redirect after login.
+      The fixes are merged upstream, and the live site now answers a profile request without a login with 401.
+    </p>
+
+    <h2>Fourteen endpoints with one query per row</h2>
+
+    <p>
+      Most of the slowness was the N+1 pattern: a list page ran one database query for every user or event it
+      showed, so it got slower as the chapter grew. The leaderboard ran 621 queries on my test data, and house
+      memberships ran 915. I rewrote 14 endpoints to run a fixed number of queries, with
+      <code>select_related</code>, <code>prefetch_related</code> or one grouped query, and checked with the spec
+      tests that every response stayed the same. The leaderboard now runs 5 queries, and house memberships 4.
+      Eleven of these fixes later became the test problems for <a href="2026-12-specful-memory-benchmark.html">Specful</a>.
+    </p>
+
+    <h2 id="busy">The busy night</h2>
+
+    <p>
+      The main test simulates a busy night on the portal: members browsing, RSVPing, signing in and being checked
+      off, all at once, for 16 minutes. I ran it at 1, 5, 10 and 20 times a normal busy night, on the original code
+      and on the fixed code, deploying from scratch before every run.
+    </p>
+
+<figure class="chart"><svg viewBox="0 -14 720 400" role="img" aria-label="Requests served per second and share that failed, by traffic scale. 1x Original: 5.3 per second, 0% failed; 1x Fixed: 5.3 per second, 0% failed; 5x Original: 13.9 per second, 42.9% failed; 5x Fixed: 26.4 per second, 0% failed; 10x Original: 16.1 per second, 56.7% failed; 10x Fixed: 52.9 per second, 0% failed; 20x Original: 17.6 per second, 61.4% failed; 20x Fixed: 67.3 per second, 4.3% failed." xmlns="http://www.w3.org/2000/svg">
+<text x="0" y="0" class="ptitle">1× a busy night</text>
+<line x1="110.0" y1="10" x2="110.0" y2="66" class="grid"/>
+<line x1="264.3" y1="10" x2="264.3" y2="66" class="grid"/>
+<line x1="418.6" y1="10" x2="418.6" y2="66" class="grid"/>
+<line x1="572.9" y1="10" x2="572.9" y2="66" class="grid"/>
+<text x="100" y="30" class="lab" text-anchor="end">Original</text>
+<g class="mark"><title>Original code at 1×: 5.3 requests a second, 0% failed</title><path d="M110,14 H146.9 Q150.9,14 150.9,18 V32 Q150.9,36 146.9,36 H110 Z" fill="#999999"/></g>
+<text x="158.9" y="30" class="val">5.3/s, 0% failed</text>
+<text x="100" y="58" class="lab" text-anchor="end">Fixed</text>
+<g class="mark"><title>Fixed code at 1×: 5.3 requests a second, 0% failed</title><path d="M110,42 H146.9 Q150.9,42 150.9,46 V60 Q150.9,64 146.9,64 H110 Z" fill="#3987e5"/></g>
+<text x="158.9" y="58" class="val">5.3/s, 0% failed</text>
+<text x="0" y="100" class="ptitle">5× a busy night</text>
+<line x1="110.0" y1="110" x2="110.0" y2="166" class="grid"/>
+<line x1="264.3" y1="110" x2="264.3" y2="166" class="grid"/>
+<line x1="418.6" y1="110" x2="418.6" y2="166" class="grid"/>
+<line x1="572.9" y1="110" x2="572.9" y2="166" class="grid"/>
+<text x="100" y="130" class="lab" text-anchor="end">Original</text>
+<g class="mark"><title>Original code at 5×: 13.9 requests a second, 42.9% failed</title><path d="M110,114 H213.2 Q217.2,114 217.2,118 V132 Q217.2,136 213.2,136 H110 Z" fill="#999999"/></g>
+<text x="225.2" y="130" class="val">13.9/s, 42.9% failed</text>
+<text x="100" y="158" class="lab" text-anchor="end">Fixed</text>
+<g class="mark"><title>Fixed code at 5×: 26.4 requests a second, 0% failed</title><path d="M110,142 H309.7 Q313.7,142 313.7,146 V160 Q313.7,164 309.7,164 H110 Z" fill="#3987e5"/></g>
+<text x="321.7" y="158" class="val">26.4/s, 0% failed</text>
+<text x="0" y="200" class="ptitle">10× a busy night</text>
+<line x1="110.0" y1="210" x2="110.0" y2="266" class="grid"/>
+<line x1="264.3" y1="210" x2="264.3" y2="266" class="grid"/>
+<line x1="418.6" y1="210" x2="418.6" y2="266" class="grid"/>
+<line x1="572.9" y1="210" x2="572.9" y2="266" class="grid"/>
+<text x="100" y="230" class="lab" text-anchor="end">Original</text>
+<g class="mark"><title>Original code at 10×: 16.1 requests a second, 56.7% failed</title><path d="M110,214 H230.2 Q234.2,214 234.2,218 V232 Q234.2,236 230.2,236 H110 Z" fill="#999999"/></g>
+<text x="242.2" y="230" class="val">16.1/s, 56.7% failed</text>
+<text x="100" y="258" class="lab" text-anchor="end">Fixed</text>
+<g class="mark"><title>Fixed code at 10×: 52.9 requests a second, 0% failed</title><path d="M110,242 H514.1 Q518.1,242 518.1,246 V260 Q518.1,264 514.1,264 H110 Z" fill="#3987e5"/></g>
+<text x="526.1" y="258" class="val">52.9/s, 0% failed</text>
+<text x="0" y="300" class="ptitle">20× a busy night</text>
+<line x1="110.0" y1="310" x2="110.0" y2="366" class="grid"/>
+<line x1="264.3" y1="310" x2="264.3" y2="366" class="grid"/>
+<line x1="418.6" y1="310" x2="418.6" y2="366" class="grid"/>
+<line x1="572.9" y1="310" x2="572.9" y2="366" class="grid"/>
+<text x="100" y="330" class="lab" text-anchor="end">Original</text>
+<g class="mark"><title>Original code at 20×: 17.6 requests a second, 61.4% failed</title><path d="M110,314 H241.8 Q245.8,314 245.8,318 V332 Q245.8,336 241.8,336 H110 Z" fill="#999999"/></g>
+<text x="253.8" y="330" class="val">17.6/s, 61.4% failed</text>
+<text x="100" y="358" class="lab" text-anchor="end">Fixed</text>
+<g class="mark"><title>Fixed code at 20×: 67.3 requests a second, 4.3% failed</title><path d="M110,342 H625.2 Q629.2,342 629.2,346 V360 Q629.2,364 625.2,364 H110 Z" fill="#3987e5"/></g>
+<text x="621.2" y="358" class="val" text-anchor="end" style="fill:#fff">67.3/s, 4.3% failed</text>
+<text x="110.0" y="386" class="tick" text-anchor="middle">0/s</text>
+<text x="264.3" y="386" class="tick" text-anchor="middle">20/s</text>
+<text x="418.6" y="386" class="tick" text-anchor="middle">40/s</text>
+<text x="572.9" y="386" class="tick" text-anchor="middle">60/s</text>
+</svg>
+    <figcaption>Figure 1. Requests served per second in a 16-minute busy night, and the share that failed.
+      A request fails after 60 seconds without an answer.</figcaption>
+    </figure>
+
+    <p>
+      The original code tops out at about 17 requests a second. Past 5&times;, more traffic only makes the queue
+      longer: at 10&times; the median request took 41 seconds. The fixed code kept up through 10&times; with a
+      median of 7 ms and a 95th percentile of 61 ms. At 20&times; it is at its limit too, but it still served 3.8
+      times as many requests as the original, and 4% failed instead of 61%.
+    </p>
+
+    <div class="table-wrap"><table class="data">
+      <thead>
+        <tr><th>Traffic</th><th>Original: median, failed</th><th>Fixed: median, 95th percentile, failed</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1&times;</td><td>6 ms, 0%</td><td>5 ms, 42 ms, 0%</td></tr>
+        <tr><td>5&times;</td><td>20.3 s, 43%</td><td><strong>6 ms, 45 ms, 0%</strong></td></tr>
+        <tr><td>10&times;</td><td>40.6 s, 57%</td><td><strong>7 ms, 61 ms, 0%</strong></td></tr>
+        <tr><td>20&times;</td><td>47.3 s, 61%</td><td>1.9 s, 40.6 s, 4%</td></tr>
+      </tbody>
+    </table></div>
+
+    <p>
+      Two smaller tests agree. Loading pages at 5 a second, the original&rsquo;s 95th percentile was 14 seconds,
+      with 36 requests failed or dropped; the fixed code&rsquo;s was 591 ms with none. Calling every read endpoint
+      once each, the average response fell from 288 ms to 33 ms. An RSVP rush came out the same on both versions,
+      as expected, because I did not change the RSVP code. Both handle 50 RSVPs a second and fail at 100.
+    </p>
+
+    <h2>Moving the test off my own server</h2>
+
+    <p>
+      I first ran the load tests at home on <a href="../x99/">the X99 build</a>: a Proxmox VM sized like an AWS
+      c5.large as the server, and a container running k6 and Ansible to send the traffic. At 20&times; the k6
+      container kept going down, most likely out of memory. I checked journalctl, but it left no trace of
+      anything, so it is hard to say. Then the whole host stopped responding, and I am away from it until the end
+      of the month.
+    </p>
+
+    <p>
+      So I moved both machines to Google Cloud: a c2d-highcpu-2 (2 vCPUs, 4 GB) as the server and a 4-vCPU,
+      16 GB machine for k6, in the same zone, 0.3 ms apart. Ansible wipes the server and deploys the commit under
+      test before every run, then seeds the same fake data: 2,300 users and about 27,000 attendance records, with no
+      real member data. The 24 runs took 3 hours and 11 minutes and cost a few dollars. The k6 machine peaked at
+      about 5 GB, more than the old container had.
+    </p>
+
+    <h2>Caveats</h2>
+
+    <ul>
+      <li>The comparison is fair because both versions ran on the same two machines in one session. The absolute
+        times are for this cloud server, not the production one.</li>
+      <li>At 20&times; the limit is the single mod_wsgi process that serves the app, not the code. Adding processes
+        is the next thing to try.</li>
+      <li>The interview availability test sent one submission at a time. Concurrent saves can still overwrite each
+        other, a known bug that neither version fixes.</li>
+      <li>The speed fixes are not merged upstream yet. The security fixes are.</li>
+    </ul>
+
+  </div>
+</body>
+</html>
