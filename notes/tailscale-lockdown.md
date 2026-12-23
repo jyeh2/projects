@@ -12,13 +12,17 @@ allow the connections I use. Anything not listed is blocked.
 |---|---|---|
 | Personal devices | Proxmox host (`tag:pve`) | SSH, web UI (8006) |
 | Personal devices | Small servers (`tag:server`) | SSH |
+| Personal devices | Wake-on-LAN Pi (`tag:wol`) | SSH, UDP 9 |
 | Personal devices | AI agent Pi (`tag:agent`) | SSH, HTTPS |
 | Personal devices | Container network behind Proxmox | All ports |
 | Personal devices | Each other | Nothing |
-| Any server | Anything | Nothing |
+| Wake-on-LAN Pi | Proxmox host | Ping only |
+| Any server | Anything else | Nothing |
 
 Personal devices are untagged, so they match `autogroup:member`. Tagged servers
-don't, so no rule lets them start a connection.
+don't, so they can't start connections. The one exception is the Wake-on-LAN Pi, which
+pings the X99 box before pressing its power button. Without that ping it would assume
+the box is off, and a wake packet would press the button on a running machine.
 
 ## Policy
 
@@ -27,12 +31,15 @@ don't, so no rule lets them start a connection.
   "tagOwners": {
     "tag:pve":    ["autogroup:admin"],
     "tag:server": ["autogroup:admin"],
-    "tag:agent":  ["autogroup:admin"]
+    "tag:agent":  ["autogroup:admin"],
+    "tag:wol":    ["autogroup:admin"]
   },
   "grants": [
     { "src": ["autogroup:member"], "dst": ["tag:pve"],       "ip": ["tcp:22", "tcp:8006"] },
     { "src": ["autogroup:member"], "dst": ["tag:server"],    "ip": ["tcp:22"] },
     { "src": ["autogroup:member"], "dst": ["tag:agent"],     "ip": ["tcp:22", "tcp:443"] },
+    { "src": ["autogroup:member"], "dst": ["tag:wol"],       "ip": ["tcp:22", "udp:9"] },
+    { "src": ["tag:wol"],          "dst": ["tag:pve"],       "ip": ["icmp:*"] },
     { "src": ["autogroup:member"], "dst": ["10.10.10.0/24"], "ip": ["*"] }
   ]
 }
@@ -51,9 +58,6 @@ each time the policy is saved.
 
 ## To do
 
-- [ ] Wake on LAN: the Orange Pi listener needs UDP 9 from personal devices, and it has
-      to ping the X99 box to check whether it's already on. Allow both together. With
-      only UDP 9 open, the ping always fails, and a wake packet would press the power
-      button on a running machine.
+- [ ] Test Wake on LAN with the new rules, including the ping while the X99 box is on.
 - [ ] Test the servers that were offline when the rules went in.
 - [ ] Add a firewall and a non-admin user on the agent Pi.
