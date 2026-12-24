@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,20 @@
 </head>
 
 <body>
-  <div class="container home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">JY</span>James Yeh</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#work">Projects</a>
+      <a href="../x99/" aria-current="page">X99 Build</a>
+      <a href="../#gpu-repair">GPU Repairs</a>
+      <a href="../bench/">Bench</a>
+      <a class="nav-wide" href="https://github.com/jyeh2">GitHub</a>
+    </nav>
+    <div class="header-actions">
+    </div>
+  </header>
+  <main id="main" class="container home">
 
     <a href="../">&larr; all projects</a>
 
@@ -135,7 +148,7 @@
         </a>
 
         <a class="card post-card" href="../posts/2026-09-local-llm-extraction-benchmark.html">
-          <img src="../assets/cards/local-llm-benchmark.jpg" alt="Bar chart of extraction precision: Gemma 4 E4B 95%, Qwen3.5 4B 83%, Qwen3 8B 63%, Qwen2.5 3B 43%">
+          <img class="fit" src="../assets/cards/local-llm-benchmark.jpg" alt="Bar chart of extraction precision: Gemma 4 E4B 95%, Qwen3.5 4B 83%, Qwen3 8B 63%, Qwen2.5 3B 43%">
           <div class="card-body">
             <h3>Four Small LLMs on One 8GB Card</h3>
             <p>Gemma 4 E4B and three Qwen models on schema-constrained extraction over 78 hand-labeled documents, run on the CMP. Gemma led at 95% precision.</p>
@@ -302,6 +315,16 @@
     </div>
     </section>
 
-  </div>
+  </main>
+  <footer class="site-footer band-dark">
+    <span>James Yeh<br><a class="email" href="mailto:jamesyeh@andrew.cmu.edu">jamesyeh@andrew.cmu.edu</a></span>
+    <nav aria-label="Footer">
+      <a href="../#work">Projects</a>
+      <a href="../x99/">X99 Build</a>
+      <a href="../#gpu-repair">GPU Repairs</a>
+      <a href="../bench/">Bench</a>
+      <a href="https://github.com/jyeh2">GitHub</a>
+    </nav>
+  </footer>
 </body>
 </html>

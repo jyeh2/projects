@@ -19,7 +19,7 @@
     btn.className = "theme-toggle";
     function label() {
       var next = current() === "dark" ? "light" : "dark";
-      btn.textContent = next === "dark" ? "Dark mode" : "Light mode";
+      btn.textContent = next === "dark" ? "Dark" : "Light";
       btn.setAttribute("aria-label", "Switch to " + next + " mode");
     }
     btn.addEventListener("click", function () {
@@ -29,6 +29,8 @@
       label();
     });
     label();
-    document.body.appendChild(btn);
+    var bar = document.querySelector(".header-actions");
+    if (bar) bar.insertBefore(btn, bar.firstChild);
+    else document.body.appendChild(btn);
   });
 })();

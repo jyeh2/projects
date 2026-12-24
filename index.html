@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,41 +9,88 @@
 </head>
 
 <body>
-  <div class="container home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">JY</span>James Yeh</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#work">Projects</a>
+      <a href="x99/">X99 Build</a>
+      <a href="#gpu-repair">GPU Repairs</a>
+      <a href="bench/">Bench</a>
+      <a class="nav-wide" href="https://github.com/jyeh2">GitHub</a>
+    </nav>
+    <div class="header-actions">
+    </div>
+  </header>
 
-    <p class="intro">I&rsquo;m James Yeh. I&rsquo;m a master&rsquo;s student in software engineering at Carnegie Mellon, and I studied math, computer science and linguistics at UC San Diego. I like building software and the machines it runs on.</p>
+  <main id="main">
+    <section class="hero band-dark">
+      <img class="hero-art" src="assets/hero-x99.webp" width="1680" height="1153" alt="Halftone picture of a CMP 40HX mining card on the X99 board, its lit fan in lime">
+      <div class="hero-text">
+        <h1>I like building software and the machines it runs on.</h1>
+        <div class="hero-side">
+          <p><mark>I&rsquo;m James Yeh. I&rsquo;m a master&rsquo;s student in software engineering at Carnegie Mellon, and I studied math, computer science and linguistics at UC San Diego.</mark></p>
+          <div class="hero-actions">
+            <a class="btn btn-lime" href="#work">See the projects</a>
+            <a class="btn btn-line" href="x99/">The X99 build</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <h1>Projects</h1>
-    <p>This fall my team of four won HackCMU with <a href="posts/2026-09-food-trace.html">FoodTrace</a>. I also wrote <a href="posts/2026-09-kvsnap-kv-cache-reuse.html">a 17-line patch for mistral.rs</a> and benchmarked four small LLMs, both on <a href="x99/">a server I built from secondhand GPUs</a>.</p>
+    <section class="section">
+      <div class="section-head">
+        <p class="section-index">01 / Results</p>
+        <div>
+          <h2>Projects by the numbers</h2>
+          <p>This fall my team of four won HackCMU with <a href="posts/2026-09-food-trace.html">FoodTrace</a>. I also wrote <a href="posts/2026-09-kvsnap-kv-cache-reuse.html">a 17-line patch for mistral.rs</a> and benchmarked four small LLMs, both on <a href="x99/">a server I built from secondhand GPUs</a>.</p>
+        </div>
+      </div>
+      <div class="numbers">
+        <a class="stat" href="posts/2026-09-food-trace.html"><span class="num">1st of 168</span><span class="what">teams at HackCMU, with FoodTrace</span></a>
+        <a class="stat" href="posts/2026-09-kvsnap-kv-cache-reuse.html"><span class="num">0.27 s</span><span class="what">Gemma 4 time to first token with KV snapshots, down from 54 s</span></a>
+        <a class="stat" href="posts/2026-10-cmp40hx-unlock.html"><span class="num">54</span><span class="what">FP16 TFLOPS on the CMP 40HX after the unlock, up from 0.98</span></a>
+        <a class="stat" href="posts/2026-12-hkn-portal-load-test.html"><span class="num">57% &rarr; 0%</span><span class="what">requests failed at 10&times; a busy night on the HKN portal</span></a>
+        <a class="stat" href="posts/2026-08-200-bucks-inference-machine.html"><span class="num">46%</span><span class="what">faster model loads after soldering the missing PCIe capacitors</span></a>
+      </div>
+    </section>
 
-    <section class="pinned">
-      <h2 class="section-label">Larger, ongoing projects</h2>
+    <section class="section" id="work">
+      <div class="section-head">
+        <p class="section-index">02 / Ongoing</p>
+        <h2>Larger, ongoing projects</h2>
+      </div>
       <div class="pinned-grid">
         <div class="card pin">
           <img class="pin-img" src="assets/cards/hkn-portal.jpg" alt="HKN Member Portal events page">
+          <div class="pin-text">
           <h3><a href="https://portal.hknucsd.com">HKN Member Portal</a></h3>
           <p>I run the member portal for UCSD&rsquo;s HKN chapter. About 2,300 people use it each month to sign up for events and track their induction and outreach hours. GitHub Actions deploys every push to EC2.</p>
           <p class="pin-links"><a href="https://portal.hknucsd.com">Live site</a> &middot; <a href="posts/2026-12-hkn-portal-load-test.html">Load test write-up</a> &middot; <a href="https://github.com/HKN-UCSD/hkn-portal">Source</a></p>
           <div class="tags"><span class="tag">Django REST</span><span class="tag">Svelte</span><span class="tag">AWS</span><span class="tag">GitHub Actions</span></div>
+          </div>
         </div>
         <div class="card pin">
           <img class="pin-img" src="assets/cards/200-bucks-inference-machine.jpg" alt="Two CMP 40HX mining GPUs mounted on the Huananzhi X99 BD4 motherboard">
+          <div class="pin-text">
           <h3><a href="x99/">The X99 Build</a></h3>
           <p>I bought a used X99 board and turned it into an inference server. I soldered on PCIe capacitors the board was missing, and model loads got 46% faster. I also unlocked FP16 on a CMP 40HX mining card, which took its FP16 throughput from about 1 TFLOPS to 54.</p>
           <p>Today the box runs Proxmox with one container per GPU, set up from an Ansible playbook. The mining card and a Radeon VII split the work of serving Qwen3 32B at 20 tokens a second.</p>
           <p class="pin-links"><a href="x99/">Project page</a> &middot; <a href="posts/2026-11-kabangy-proxmox.html">Proxmox write-up</a> &middot; <a href="https://github.com/jyeh2/X99-Recreation">Playbook source</a></p>
           <div class="tags"><span class="tag">Proxmox</span><span class="tag">LXC</span><span class="tag">PCIe</span><span class="tag">ROCm</span><span class="tag">Ansible</span></div>
+          </div>
         </div>
       </div>
     </section>
 
-
-
-    <h2>Software</h2>
-
+    <section class="section" id="software">
+      <div class="section-head">
+        <p class="section-index">03 / Projects</p>
+        <h2>Software</h2>
+      </div>
     <div class="card-grid">
       <a class="card post-card" href="posts/2026-12-hkn-portal-load-test.html">
-        <img src="assets/cards/hkn-load-test.svg" alt="Bar chart of requests served per second at 10 times a busy night: original code 16 with 57% failed, fixed code 53 with 0% failed">
+        <img class="fit" src="assets/cards/hkn-load-test.svg" alt="Bar chart of requests served per second at 10 times a busy night: original code 16 with 57% failed, fixed code 53 with 0% failed">
         <div class="card-body">
           <h3>HKN Portal: Specs, Security and a Load Test</h3>
           <p>I started by writing formal specs for the HKN portal endpoints I wanted to speed up. Writing them exposed several security bugs, including one that let any member give themselves unlimited points, and I fixed those first. Then I removed the one-query-per-row pattern from 14 endpoints. At 10 times a busy night, the original code failed 57% of requests and the fixed code failed none.</p>
@@ -57,7 +104,7 @@
       </a>
 
       <a class="card post-card" href="posts/2026-12-specful-memory-benchmark.html">
-        <img src="assets/cards/specful-memory.svg" alt="Bar chart of runs that repeated a known mistake on problem A: no memory 11 of 30, Cognee 0 of 30, pasted lessons 0 of 30">
+        <img class="fit" src="assets/cards/specful-memory.svg" alt="Bar chart of runs that repeated a known mistake on problem A: no memory 11 of 30, Cognee 0 of 30, pasted lessons 0 of 30">
         <div class="card-body">
           <h3>Specful: Agents That Remember Mistakes</h3>
           <p>Specful gives an AI coding agent a bug to fix, then runs hidden tests against its changes. I built it at the Agentic AI Hackathon 2.0. I turned 11 of my own Django speed fixes into Specful problems, and the agent redid 8 of 10 of them. On one problem, a specific lesson in memory cut a repeated mistake from 11 of 30 runs to 0 of 30.</p>
@@ -70,7 +117,7 @@
       </a>
 
       <div class="card">
-        <a href="posts/2026-09-food-trace.html"><img src="assets/cards/food-trace.jpg" alt="FoodTrace verify page for a demo batch of organic tomatoes"></a>
+        <a href="posts/2026-09-food-trace.html"><img class="from-left" src="assets/cards/food-trace.jpg" alt="FoodTrace verify page for a demo batch of organic tomatoes"></a>
         <div class="card-body">
           <h3><a href="posts/2026-09-food-trace.html">FoodTrace</a></h3>
           <p>FoodTrace records each batch of produce as an NFT on Solana. At every handoff, a worker scans the QR code on a station screen and a photo fingerprint is written to the NFT. The QR code changes every 90 seconds, so the worker has to be at the station to log a stage. A shopper can then check the batch&rsquo;s history.</p>
@@ -85,7 +132,7 @@
       </div>
 
       <div class="card">
-        <img src="assets/cards/ml-surrogates.svg" alt="Schematic: a field-solver mesh with two coupled conductors feeding a small neural network">
+        <img class="fit" src="assets/cards/ml-surrogates.svg" alt="Schematic: a field-solver mesh with two coupled conductors feeding a small neural network">
         <div class="card-body">
           <h3><a href="https://github.com/jyeh2/interconnect-cap-ml">ML Surrogates for Interconnect Parasitics</a></h3>
           <p>I wrote a 2D capacitance field solver and used it to label 4,292 wire geometries. Then I trained a small model to predict the same capacitance. It matches the solver within 0.14% and answers in half a microsecond instead of 1.8 seconds. It also stays under 1% error just past its training range, where an XGBoost baseline drifted past 20%.</p>
@@ -113,7 +160,7 @@
       </a>
 
       <a class="card post-card" href="posts/2026-09-local-llm-extraction-benchmark.html">
-        <img src="assets/cards/local-llm-benchmark.jpg" alt="Bar chart of extraction precision: Gemma 4 E4B 95%, Qwen3.5 4B 83%, Qwen3 8B 63%, Qwen2.5 3B 43%">
+        <img class="fit" src="assets/cards/local-llm-benchmark.jpg" alt="Bar chart of extraction precision: Gemma 4 E4B 95%, Qwen3.5 4B 83%, Qwen3 8B 63%, Qwen2.5 3B 43%">
         <div class="card-body">
           <h3>Four Small LLMs on One 8GB Card</h3>
           <p>I tested Gemma 4 E4B and three Qwen models on pulling structured fields out of 78 documents I labeled by hand, all on the X99&rsquo;s 8GB mining card. Gemma reached 95% precision, and the smallest Qwen reached 43%.</p>
@@ -176,12 +223,17 @@
         </div>
       </div>
     </div>
+    </section>
 
-    <h2 id="gpu-repair">GPU Repairs</h2>
-
-    <p>I fix broken graphics cards. The posts below follow an Intel Arc B580 I brought back by recovering and finally reflashing its firmware, plus a thermal pad guide for a B570. <a href="bench/">The bench page</a> has photos from other repairs, including an RTX 2080 that died after I pushed its overclock too far.</p>
-
-    <div class="card-grid">
+    <section class="section band-dark" id="gpu-repair">
+      <div class="section-head">
+        <p class="section-index">04 / Hardware</p>
+        <div>
+          <h2>GPU Repairs</h2>
+          <p>I fix broken graphics cards. The posts below follow an Intel Arc B580 I brought back by recovering and finally reflashing its firmware, plus a thermal pad guide for a B570. <a href="bench/">The bench page</a> has photos from other repairs, including an RTX 2080 that died after I pushed its overclock too far.</p>
+        </div>
+      </div>
+    <div class="card-grid four">
       <a class="card post-card" href="posts/2026-06-arc-b580-bios-flashing.html">
         <img src="assets/cards/arc-b580-bios-flashing.jpg" alt="Flashrom terminal session next to a disassembled Arc B580">
         <div class="card-body">
@@ -210,7 +262,18 @@
         </div>
       </a>
     </div>
+    </section>
+  </main>
 
-  </div>
+  <footer class="site-footer band-dark">
+    <span>James Yeh<br><a class="email" href="mailto:jamesyeh@andrew.cmu.edu">jamesyeh@andrew.cmu.edu</a></span>
+    <nav aria-label="Footer">
+      <a href="#work">Projects</a>
+      <a href="x99/">X99 Build</a>
+      <a href="#gpu-repair">GPU Repairs</a>
+      <a href="bench/">Bench</a>
+      <a href="https://github.com/jyeh2">GitHub</a>
+    </nav>
+  </footer>
 </body>
 </html>
