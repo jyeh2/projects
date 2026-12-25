@@ -89,11 +89,12 @@
         <h2>Software</h2>
       </div>
     <div class="card-grid">
-      <a class="card post-card" href="posts/2026-12-agent-failover.html">
-        <img class="fit" src="assets/cards/agent-failover.svg" alt="Timeline: the laptop gets the sleep signal at 3:38:50 and the cloud starts all five agents at 3:39:21, 31 seconds later">
+      <div class="card">
+        <a href="posts/2026-12-agent-failover.html"><img class="fit" src="assets/cards/agent-failover.svg" alt="Timeline: the laptop gets the sleep signal at 3:38:50 and the cloud starts all five agents at 3:39:21, 31 seconds later"></a>
         <div class="card-body">
-          <h3>Agent Failover Harness</h3>
+          <h3><a href="posts/2026-12-agent-failover.html">Agent Failover Harness</a></h3>
           <p>An AI agent on my laptop goes offline as soon as the laptop sleeps. I built a harness that saves each agent&rsquo;s memory to Google Cloud and restarts the agent there. In a test with five live agents, the cloud had them running 31 seconds after the laptop got the sleep signal.</p>
+          <p class="pin-links"><a href="posts/2026-12-agent-failover.html">Write-up</a> &middot; <a href="https://github.com/jyeh2/agent-failover-harness">Source</a></p>
           <div class="tags">
             <span class="tag">Python</span>
             <span class="tag">Google Cloud</span>
@@ -101,7 +102,7 @@
             <span class="tag">uAgents</span>
           </div>
         </div>
-      </a>
+      </div>
 
       <a class="card post-card" href="posts/2026-12-hkn-portal-load-test.html">
         <img class="fit" src="assets/cards/hkn-load-test.svg" alt="Bar chart of requests served per second at 10 times a busy night: original code 16 with 57% failed, fixed code 53 with 0% failed">
