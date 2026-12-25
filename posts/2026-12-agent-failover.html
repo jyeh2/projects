@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Failover Harness</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/theme.js"></script>
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">JY</span>James Yeh</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../#work">Projects</a>
+      <a href="../x99/">X99 Build</a>
+      <a href="../#gpu-repair">GPU Repairs</a>
+      <a href="../bench/">Bench</a>
+      <a class="nav-wide" href="https://github.com/jyeh2">GitHub</a>
+    </nav>
+    <div class="header-actions">
+    </div>
+  </header>
+  <main id="main" class="container">
+
+    <a href="../">&larr; Projects</a>
+
+    <h1>Moving AI agents to the cloud after my laptop goes to sleep</h1>
+
+    <p class="meta">
+      I started these agents at the AgentVerse Winterhack on 18 December 2026. I built the failover harness with
+      Claude Code and tested it on 25 December.
+    </p>
+
+    <p class="summary">
+      An AI agent on my laptop goes offline as soon as the laptop sleeps. I built a harness that saves each agent&rsquo;s memory to Google Cloud Storage and restarts the agent on a cloud server. I put the
+      laptop to sleep with five agents live. The server had them running again 31 seconds later.
+    </p>
+
+    <div class="highlights">
+      <a class="stat" href="#sleep">
+        <span class="num">31 s</span>
+        <span class="what">Time from the sleep signal to all five agents starting in the cloud, in one test</span>
+      </a>
+      <a class="stat" href="#tests">
+        <span class="num">12 of 12</span>
+        <span class="what">Unfinished requests answered after a simulated sleep, power loss or crash</span>
+      </a>
+      <a class="stat" href="#how">
+        <span class="num">0.16 s</span>
+        <span class="what">Average time to save one checkpoint from my laptop to Cloud Storage</span>
+      </a>
+    </div>
+
+    <h2 id="sleep">Putting the laptop to sleep</h2>
+
+    <div class="table-wrap"><table class="data">
+      <thead>
+        <tr><th>Time</th><th>Event</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>3:38:50</td><td>Linux sends the sleep signal</td></tr>
+        <tr><td>3:39:00</td><td>The laptop logs its first failed save to Cloud Storage</td></tr>
+        <tr><td>3:39:10</td><td>The laptop goes to sleep</td></tr>
+        <tr><td><strong>3:39:21</strong></td><td><strong>The cloud server starts all five agents</strong></td></tr>
+        <tr><td>3:41:15</td><td>I wake the laptop, and the agents stay in the cloud</td></tr>
+      </tbody>
+    </table></div>
+
+    <figure>
+      <img src="../assets/agent-failover/status-after-sleep.png" width="1600" height="1168" style="max-width:100%;height:auto" alt="Status output at 3:41:35. All five agents are on the cloud. Each one started there at 3:39:21, after the laptop went quiet.">
+      <figcaption>The status output after I woke the laptop, redrawn from the saved text. I replaced the storage bucket&rsquo;s name.</figcaption>
+    </figure>
+
+    <p>
+      The harness has a fast path and a backup. On the fast path, the laptop hands the agents over before it sleeps.
+      That took about one second in a rehearsal with a simulated signal. The laptop lost its connection during the
+      actual sleep, probably because Linux turned off the Wi-Fi at the same moment. The backup handled the move.
+      The server saw that the laptop had stopped renewing its claim on the agents, and it took them over.
+    </p>
+
+    <h2 id="how">How it works</h2>
+
+    <p>
+      A supervisor program runs on both machines. It saves an agent&rsquo;s memory and its unanswered messages each
+      time either one changes. The other machine loads that checkpoint, restarts the agent and answers the waiting
+      messages from the beginning.
+    </p>
+
+    <p>
+      Each agent has one owner at a time. The owner holds a lease, a claim that expired after 30 seconds without a
+      renewal in this test. Each takeover raises a version number, and Cloud Storage refuses a save based on an older
+      copy. A laptop that wakes up late can&rsquo;t overwrite newer work from the server.
+    </p>
+
+    <h2 id="tests">Testing the failures</h2>
+
+    <p>
+      I simulated a sleep, a power loss and a crash of all five agents. Four agents had a request in progress each
+      time, and all 12 requests were answered afterwards. These tests used a simulated marketplace and simulated AI
+      replies.
+    </p>
+
+    <p>
+      The first cloud run exposed a bug that those tests had missed. One agent, Watcher, messages the other four to
+      check that they are up. It reported all four as offline less than a minute after they had answered me. My wrapper
+      made an agent finish its current job before it read another message, so the four replies sat unread in
+      Watcher&rsquo;s queue. The simulation had been reading messages in parallel. I changed it to read them one at a
+      time, saw two of the three tests fail, and then fixed the wrapper.
+    </p>
+
+    <h2 id="agents">The agents</h2>
+
+    <p>
+      The five agents help people use a hackathon marketplace of AI agents. Shelf searches the listings, Audition
+      tries several agents on one task, Glue chains up to five agents together, Pitch drafts a project submission,
+      and Watcher checks which agents are up. Watcher scanned 409 listings and flagged 234 that were unreachable,
+      misconfigured or missing an address.
+    </p>
+
+    <h2 id="limits">Limits</h2>
+
+    <ul>
+      <li>The 31 seconds comes from one test, and no agent had a request in progress during it.</li>
+      <li>An interrupted job starts over, so a person may see the same progress message twice.</li>
+      <li>The harness runs these five agents and one scanning job. Another kind of agent would need its own adapter.</li>
+    </ul>
+
+  </main>
+  <footer class="site-footer band-dark">
+    <span>James Yeh<br><a class="email" href="mailto:jamesyeh@andrew.cmu.edu">jamesyeh@andrew.cmu.edu</a></span>
+    <nav aria-label="Footer">
+      <a href="../#work">Projects</a>
+      <a href="../x99/">X99 Build</a>
+      <a href="../#gpu-repair">GPU Repairs</a>
+      <a href="../bench/">Bench</a>
+      <a href="https://github.com/jyeh2">GitHub</a>
+    </nav>
+  </footer>
+</body>
+</html>
